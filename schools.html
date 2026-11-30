@@ -25,7 +25,7 @@
 <section id="enquire"><div class="wrap">
 <h2>Start a conversation</h2>
 <p class="small">This form is for adults: educators, administrators, parents, guardians and organisation leaders. Please do not submit students’ personal information.</p>
-<form id="sch">
+<form id="sch" data-digi-form="School enquiry">
 <div class="f"><label for="n">Your name</label><input id="n" type="text" name="name" required></div>
 <div class="f"><label for="r">Your role</label><select id="r" name="role"><option>Principal or head of school</option><option>Teacher or department head</option><option>Counsellor</option><option>District or BOCES leader</option><option>Parent or guardian</option><option>Youth organisation leader</option><option>Other</option></select></div>
 <div class="f"><label for="o">School or organisation</label><input id="o" type="text" name="organisation" required></div>
@@ -37,7 +37,9 @@
 <label><input type="checkbox" name="interest" value="Academies and camps"> Academies and camps</label>
 <label><input type="checkbox" name="interest" value="Playing Field of Life youth track"> The Playing Field of Life youth track</label></div>
 <div class="f"><label for="m">Anything else we should know?</label><textarea id="m" name="message"></textarea></div>
-<p><button class="btn" type="submit">Send enquiry</button></p><p class="small" id="sent"></p>
+<div class="f"><label><input type="checkbox" name="adult" required> I am 18 or older. (Parents and guardians write on behalf of young people.)</label></div>
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p><button class="btn" type="submit">Send enquiry</button></p><p class="small" id="sent" data-digi-status></p>
 </form>
 </div></section>
 <footer><div class="wrap">
@@ -46,11 +48,6 @@
 <p>DIGIVATIONS is a NASA award-winning 501(c)(3) education nonprofit. We correspond about youth programmes only with parents, guardians, educators and organisations, never directly with students.</p>
 <p>Copyright © 2026 DIGIVATIONS XGENS COMMUNITIES. DIGIVATIONS is a trademark of Steven Lee Berman. All rights reserved.</p>
 </div></footer>
-<script>
-var TO="Dr.Steve@DIGIVATIONSXGENS.org";
-document.getElementById("sch").addEventListener("submit",function(e){e.preventDefault();var d=new FormData(e.target),l=[];d.forEach(function(v,k){l.push(k+": "+v)});
-window.location.href="mailto:"+TO+"?subject="+encodeURIComponent("DIGIVATIONS school enquiry: "+(d.get("organisation")||""))+"&body="+encodeURIComponent(l.join("\n\n"));
-document.getElementById("sent").textContent="Your email program should open with your enquiry ready to send. If nothing opens, please email "+TO+".";});
-</script>
+<script src="forms.js"></script>
 </body>
 </html>

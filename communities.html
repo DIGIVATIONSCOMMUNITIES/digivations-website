@@ -33,7 +33,7 @@
 <p>DIGIVATIONS COMMUNITIES is developing organically under the auspices of the DIGIVATIONS INSTITUTE 501(c)(3) educational nonprofit, supported by tax-deductible donations. Anyone who donates at least $50 will, in addition to their tax deduction, be considered a founding community member and offered a heavily discounted yearly subscription.</p>
 <p>We invite you, at the very least, to explore our offerings and leave your information. We greatly appreciate a tax-deductible donation at any level, and a donation will ensure that we are in contact soon.</p>
 <!-- donation-link: add when ready -->
-<form id="cm">
+<form id="cm" data-digi-form="Communities">
 <div class="f"><label for="cn">Name</label><input id="cn" type="text" name="name" required></div>
 <div class="f"><label for="ce">Email</label><input id="ce" type="email" name="email" required></div>
 <div class="f"><label for="cr">I am</label><select id="cr" name="role"><option>A parent of a high school student</option><option>A college, graduate or professional student</option><option>Faculty</option><option>An early-career professional</option><option>An established professional</option><option>An organisation or company</option></select></div>
@@ -43,7 +43,9 @@
 <label><input type="checkbox" name="interest" value="Innovation pipeline consulting"> Innovation pipeline consulting</label>
 <label><input type="checkbox" name="interest" value="Founding membership"> Founding membership (donation of $50 or more)</label></div>
 <div class="f"><label for="cmsg">Tell us about your interests</label><textarea id="cmsg" name="message"></textarea></div>
-<p><button class="btn" type="submit">Send my information</button></p><p class="small" id="csent"></p>
+<div class="f"><label><input type="checkbox" name="adult" required> I am 18 or older. (Parents and guardians write on behalf of young people.)</label></div>
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p><button class="btn" type="submit">Send my information</button></p><p class="small" id="csent" data-digi-status></p>
 </form>
 <p class="small">Please do not submit information about anyone under 18; parents and guardians may write on their child’s behalf.</p>
 <p style="margin-top:26px">Thank you for the opportunity to learn more about your interests.</p>
@@ -56,11 +58,6 @@
 <p>DIGIVATIONS is a NASA award-winning 501(c)(3) education nonprofit. We correspond about youth programmes only with parents, guardians, educators and organisations, never directly with students.</p>
 <p>Copyright © 2026 DIGIVATIONS XGENS COMMUNITIES. DIGIVATIONS is a trademark of Steven Lee Berman. All rights reserved.</p>
 </div></footer>
-<script>
-var TO="Dr.Steve@DIGIVATIONSXGENS.org";
-document.getElementById("cm").addEventListener("submit",function(e){e.preventDefault();var d=new FormData(e.target),l=[];d.forEach(function(v,k){l.push(k+": "+v)});
-window.location.href="mailto:"+TO+"?subject="+encodeURIComponent("DIGIVATIONS COMMUNITIES: "+(d.get("name")||""))+"&body="+encodeURIComponent(l.join("\n\n"));
-document.getElementById("csent").textContent="Your email program should open with your details ready to send. If nothing opens, please email "+TO+".";});
-</script>
+<script src="forms.js"></script>
 </body>
 </html>

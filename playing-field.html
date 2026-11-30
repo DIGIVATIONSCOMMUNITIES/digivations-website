@@ -132,7 +132,7 @@ footer{padding:36px 0;font-size:14px;color:var(--muted)}
  <div class="wrap">
   <h2>Apply for the founding cohort</h2>
   <p>Places are limited to 100. Every applicant is invited to a short conversation; decisions within two weeks.</p>
-  <form id="app">
+  <form id="app" data-digi-form="Playing Field of Life application">
    <div class="f"><label>Name</label><input type="text" name="name" required></div>
    <div class="f"><label>Email</label><input type="email" name="email" required></div>
    <div class="f"><label>Where are you based?</label><input type="text" name="location"></div>
@@ -144,8 +144,10 @@ footer{padding:36px 0;font-size:14px;color:var(--muted)}
    <div class="f"><label><input type="checkbox" name="scholarship"> Please consider me for a scholarship</label></div>
    <div class="f"><label><input type="checkbox" name="research" checked> I may be invited to share anonymised results to help evaluate the method</label></div>
    <div class="f"><label>How did you hear about the program?</label><input type="text" name="source"></div>
+   <div class="f"><label><input type="checkbox" name="adult" required> I am 18 or older. (Parents and guardians write on behalf of young people.)</label></div>
+   <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
    <p><button class="btn" type="submit">Send my application</button></p>
-   <p class="small" id="sent"></p>
+   <p class="small" id="sent" data-digi-status></p>
   </form>
  </div>
 </section>
@@ -160,9 +162,6 @@ footer{padding:36px 0;font-size:14px;color:var(--muted)}
 </footer>
 
 <script>
-// Where applications go. Replace FORM_ENDPOINT with your form service URL (for example a Formspree, Tally or Ghost endpoint) to receive submissions directly; until then, applications open as a pre-filled email.
-var FORM_ENDPOINT = "";
-var TO = "Dr.Steve@DIGIVATIONSXGENS.org";
 ["K","E","C","P"].forEach(function(k){var i=document.getElementById(k),o=document.getElementById("o"+k);i.addEventListener("input",function(){o.textContent=i.value})});
 document.getElementById("go").addEventListener("click",function(){
  var s=["K","E","C","P"].reduce(function(t,k){return t+(+document.getElementById(k).value)},0);
@@ -177,16 +176,8 @@ document.getElementById("go").addEventListener("click",function(){
  document.getElementById("rT").textContent=t;
  var r=document.getElementById("res");r.style.display="block";r.scrollIntoView({behavior:"smooth",block:"start"});
 });
-document.getElementById("app").addEventListener("submit",function(e){
- e.preventDefault();var f=e.target,d=new FormData(f),lines=[];
- d.forEach(function(v,k){lines.push(k+": "+v)});
- if(FORM_ENDPOINT){
-  fetch(FORM_ENDPOINT,{method:"POST",body:d,headers:{Accept:"application/json"}}).then(function(){document.getElementById("sent").textContent="Thank you. Your application has been received; we will be in touch within two weeks."}).catch(function(){document.getElementById("sent").textContent="Something went wrong. Please email "+TO+"."});
- } else {
-  window.location.href="mailto:"+TO+"?subject="+encodeURIComponent("Founding cohort application: "+(d.get("name")||""))+"&body="+encodeURIComponent(lines.join("\n\n"));
-  document.getElementById("sent").textContent="Your email program should open with your application ready to send. If nothing opens, please email your answers to "+TO+".";
- }
-});
+
 </script>
+<script src="forms.js"></script>
 </body>
 </html>

@@ -51,3 +51,4 @@ footer .sites{font-weight:600}footer .sites a{text-decoration:underline}
 
 .bio{margin:18px 0 26px}.bio h3{margin:0 0 8px}.cv{margin:10px 0 0;padding-left:20px}.cv li{margin:0 0 10px;line-height:1.6}
 .bio h4{margin:18px 0 6px;font-size:1.05em}.bio ul{padding-left:20px}.bio li{margin:0 0 8px;line-height:1.6}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}

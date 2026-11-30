@@ -17,9 +17,16 @@ The `CNAME` file in this repository already names `digivationsacademies.org`. XG
 3. For **digivationsacademies.com** and **digivationsacademies.net**, use the registrar's domain forwarding (a permanent 301 redirect) to `https://digivationsacademies.org`. GitHub serves only one domain per site, so the other two forward to it.
 4. Wait for DNS to update (up to 24 hours), then tick **Enforce HTTPS** in Settings → Pages.
 
+## Website forms (enquiries)
+The School enquiry, Communities and Playing Field of Life forms all use `forms.js`.
+- **Now:** each form opens the visitor's email program with a message to Dr.Steve@DIGIVATIONSXGENS.org.
+- **Automatic delivery (recommended):** go to https://web3forms.com, enter Dr.Steve@DIGIVATIONSXGENS.org and copy the access key they email you. In this repository open `forms.js`, tap the pencil, paste the key between the quotes on the line `var DIGI_FORM_KEY = "";`, then Commit changes. Enquiries then arrive by email even when the visitor has no email program set up. The free plan covers 250 a month.
+- Every enquiry email contains a block starting `=== DIGIVATIONS ENQUIRY ===`. Paste the email into either console (**+ Add contact or email → Import website enquiries**) to add the person as a contact.
+- Every form asks people to confirm they are 18 or older; parents and guardians write on behalf of young people.
+
 ## Still to fill in
-- `about.html`: Roald Hoffmann's title and short biography
-- `communities.html`: donation link
+- `about.html`: Roald Hoffmann's title and short biography (hidden until ready)
+- `communities.html`: donation link (hidden until ready)
 - The reel link, the confirmed camp names and the 2027 dates
 
 ## Editing
