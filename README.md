@@ -24,6 +24,9 @@ The School enquiry, Communities and Playing Field of Life forms all use `forms.j
 - Every enquiry email contains a block starting `=== DIGIVATIONS ENQUIRY ===`. Paste the email into either console (**+ Add contact or email → Import website enquiries**) to add the person as a contact.
 - Every form asks people to confirm they are 18 or older; parents and guardians write on behalf of young people.
 
+## Outreach console (staff)
+`console.html` is the staff outreach console (linked from `staff.html`). All contacts and drafts are encrypted with the console password before they are saved, on the device or in `data/consoles.enc.json` in this repository. The encrypted file is public but unreadable without the password. Each device needs the password, and a GitHub key (Settings in the console) to sync. If the password is lost, the data cannot be recovered, so keep it safe and download CSV backups now and then.
+
 ## Still to fill in
 - `about.html`: Roald Hoffmann's title and short biography (hidden until ready)
 - `communities.html`: donation link (hidden until ready)

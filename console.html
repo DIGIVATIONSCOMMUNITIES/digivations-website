@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Outreach Console · DIGIVATIONS staff</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f6,#0f1b20);--card:light-dark(#fff,#16262d);--ink:light-dark(#14262e,#e6eef0);--muted:light-dark(#5b6b72,#9fb2b8);--line:light-dark(#d8e0e2,#2a3d45);--indigo:#2a2366;--gold:#e0943a;--ok:#1f7a4d;--no:#a33a2f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--indigo);color:#fff;padding:18px max(5vw,16px) 14px}
+h1{font:600 24px/1.15 Georgia,serif;margin:0 0 4px}
+.sub{color:#d7e3e6;font-size:14px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.count{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 11px;font-size:14px}
+.count b{font-size:17px;margin-right:4px}
+.pill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12)}
+header button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer;min-height:36px}
+header button[aria-pressed=true]{background:#fff;color:var(--indigo)}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--card)}
+nav button,.btn,.acts button{font:inherit;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:42px}
+nav button[aria-pressed=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+main{padding:16px max(5vw,16px) 60px;max-width:980px}
+.card,.form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.form h2,.gate h2{font:600 19px/1.2 Georgia,serif;margin:0 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.st-proposed,.st-pending{color:#8a6a1e;border-color:var(--gold)}.st-approved{color:var(--ok);border-color:var(--ok)}.st-rejected{color:var(--no);border-color:var(--no)}.st-sent{color:var(--muted)}
+.tag.new{color:var(--gold);border-color:var(--gold)}
+.subj{font-weight:600;margin:4px 0}
+label.l,.dl{display:block;font-size:13px;color:var(--muted);margin:10px 0 3px}
+input[type=text],input[type=email],input[type=password],input[type=search],select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)}
+textarea{min-height:140px;font:15px/1.5 Georgia,serif}
+textarea.mono{min-height:110px;font:14px/1.5 ui-monospace,Menlo,monospace}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px}.chk input{width:22px;height:22px;flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button{border-radius:8px}
+.yes{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
+.no{color:var(--no)!important;border-color:var(--no)!important}
+.warn{color:var(--no);font-size:14px;margin-top:8px}.good{color:var(--ok);font-size:14px;margin-top:8px}
+.msg,.empty{color:var(--muted);font-size:15px;padding:10px 0}
+.rule{font-size:13px;color:var(--muted);margin:0 0 10px}
+.ed{border-top:1px dashed var(--line);margin-top:10px;padding-top:6px}
+.gate{max-width:520px;margin:40px auto;padding:0 16px}
+a{color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="gate" class="gate"><p class="msg">Loading…</p></div>
+<div id="app" hidden>
+<header>
+ <h1>DIGIVATIONS Outreach Console</h1>
+ <p class="sub">Adults only: educators, administrators, parents, guardians and organisations · nothing is sent until you approve it</p>
+ <div class="row" id="wsbar"></div>
+ <div class="row" id="counts" style="margin-top:10px"></div>
+ <div class="row" style="margin-top:10px"><span class="pill" id="syncline"></span><button id="syncbtn" type="button">Sync now</button><button id="lockbtn" type="button">Lock</button></div>
+</header>
+<nav id="tabs">
+ <button data-t="targets" aria-pressed="true">Contacts</button>
+ <button data-t="queue" aria-pressed="false">Drafts to approve</button>
+ <button data-t="approved" aria-pressed="false">Approved, ready to send</button>
+ <button data-t="add" aria-pressed="false">+ Add contact or email</button>
+ <button data-t="settings" aria-pressed="false">Settings</button>
+</nav>
+<main><div id="view"></div></main>
+</div>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//.test(String(u||""))?String(u):"";
+const EMRX=/^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i;
+const WS={dg:"DIGIVATIONS schools",pf:"Playing Field of Life"};
+const ORIG={research:"Found through research",personal:"Personal connection",referral:"Introduced by someone",event:"Met at an event",reply:"They wrote to us"};
+const DG_SEG=["school leaders","districts","parent and youth orgs","independent schools","personal connections"];
+const LS_BLOB="digiconsole.enc",LS_META="digiconsole.meta",LS_TOK="digiconsole.tok",REMOTE="data/consoles.enc.json";
+const DEF_GH={owner:"DIGIVATIONSCOMMUNITIES",repo:"digivations-website",branch:"main",path:REMOTE};
+const ITER=600000;
+
+/* ---------- crypto ---------- */
+const enc=new TextEncoder(),dec=new TextDecoder();
+function b64(bytes){let s="";const a=new Uint8Array(bytes);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)}
+function unb64(s){const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
+async function deriveKey(pw,salt,iter){const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:salt,iterations:iter},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function sealWith(key,salt,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(JSON.stringify(obj)));return JSON.stringify({format:"digivations-console-v1",kdf:{alg:"PBKDF2-SHA256",iter:ITER,salt:b64(salt)},iv:b64(iv),ct:b64(ct)})}
+async function openBlob(text,pw){const f=JSON.parse(text);if(f.format!=="digivations-console-v1")throw new Error("format");const salt=unb64(f.kdf.salt);const key=await deriveKey(pw,salt,f.kdf.iter||ITER);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(f.iv)},key,unb64(f.ct));return {data:JSON.parse(dec.decode(pt)),key,salt,iter:f.kdf.iter||ITER}}
+
+/* ---------- state ---------- */
+let LASTERR="",PW=null,KEY=null,SALT=null,DATA=null,GH=null,TOKEN=null;
+let ws="dg",tab="targets",lim=40,flt={q:"",seg:"all",st:"open",em:"all",tr:"all"},syncing=false,syncTimer=null;
+let META={};try{META=JSON.parse(localStorage.getItem(LS_META)||"{}")}catch(_){META={}}
+function saveMeta(){try{localStorage.setItem(LS_META,JSON.stringify(META))}catch(_){}}
+function emptyData(){return {v:1,updated:0,ws:{dg:{targets:{},queue:{}},pf:{targets:{},queue:{}}}}}
+function norm(d){d=d||emptyData();d.ws=d.ws||{};for(const k of ["dg","pf"]){d.ws[k]=d.ws[k]||{};d.ws[k].targets=d.ws[k].targets||{};d.ws[k].queue=d.ws[k].queue||{}}return d}
+function merge(a,b){a=norm(a);b=norm(b);const out=emptyData();for(const k of ["dg","pf"])for(const c of ["targets","queue"]){const A=a.ws[k][c],B=b.ws[k][c],O=out.ws[k][c];for(const id in A)O[id]=A[id];for(const id in B)if(!O[id]||(B[id]._mod||0)>(O[id]._mod||0))O[id]=B[id]}out.updated=Math.max(a.updated||0,b.updated||0);return out}
+const W=()=>DATA.ws[ws];
+const list=c=>Object.values(W()[c]);
+function put(c,rec){rec._mod=Date.now();W()[c][rec.id]=rec;DATA.updated=rec._mod;persist()}
+function newId(p){return (p||"nc")+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+async function persist(){try{localStorage.setItem(LS_BLOB,await sealWith(KEY,SALT,DATA))}catch(e){toast("Could not save on this device: "+e.message,true)}META.dirty=true;saveMeta();header();if(TOKEN){clearTimeout(syncTimer);syncTimer=setTimeout(()=>sync(false),4000)}}
+
+/* ---------- GitHub ---------- */
+function ghUrl(){return `https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/contents/${GH.path.split("/").map(encodeURIComponent).join("/")}`}
+async function ghGet(){const r=await fetch(ghUrl()+"?ref="+encodeURIComponent(GH.branch)+"&t="+Date.now(),{headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github+json"},cache:"no-store"});if(r.status===404)return {sha:null,text:null};if(!r.ok)throw new Error("GitHub said "+r.status+(r.status===401?" (key not accepted)":r.status===403?" (key lacks permission)":""));const j=await r.json();let text=null;if(j.content){text=atob(j.content.replace(/\s/g,""))}else if(j.download_url){const rr=await fetch(j.download_url+"?t="+Date.now(),{cache:"no-store"});text=await rr.text()}return {sha:j.sha,text}}
+async function ghPut(text,sha){const body={message:"Update outreach console data",content:btoa(text),branch:GH.branch};if(sha)body.sha=sha;const r=await fetch(ghUrl(),{method:"PUT",headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify(body)});if(r.status===409||r.status===422)return null;if(!r.ok)throw new Error("GitHub said "+r.status);const j=await r.json();return j.content&&j.content.sha}
+async function sync(loud){if(!TOKEN){if(loud)toast("Connect GitHub in Settings to sync between devices.",true);return}if(syncing)return;syncing=true;header("Syncing…");
+ try{for(let attempt=0;attempt<3;attempt++){const g=await ghGet();if(g.text){let rem;try{rem=await openBlob(g.text,PW)}catch(_){throw new Error("The copy on GitHub uses a different password. Unlock with that password, or replace it from Settings.")}DATA=merge(DATA,rem.data)}
+  const text=await sealWith(KEY,SALT,DATA);const sha=await ghPut(text,g.sha);if(sha){localStorage.setItem(LS_BLOB,text);META.sha=sha;META.lastSync=Date.now();META.dirty=false;saveMeta();syncing=false;header();render();if(loud)toast("Synced with GitHub.");return true}}
+  throw new Error("GitHub was busy; please try again.")}catch(e){syncing=false;header();toast("Sync failed: "+e.message,true);LASTERR=e.message;return false}}
+async function saveToken(tok){TOKEN=tok;const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},KEY,enc.encode(JSON.stringify({tok,gh:GH})));localStorage.setItem(LS_TOK,JSON.stringify({iv:b64(iv),ct:b64(ct)}))}
+async function loadToken(){GH=Object.assign({},DEF_GH);TOKEN=null;try{const t=JSON.parse(localStorage.getItem(LS_TOK)||"null");if(!t)return;const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(t.iv)},KEY,unb64(t.ct));const o=JSON.parse(dec.decode(pt));TOKEN=o.tok;GH=Object.assign({},DEF_GH,o.gh||{})}catch(_){TOKEN=null}}
+
+/* ---------- gate (setup / unlock) ---------- */
+let LOCAL=null,PUBLIC=null;
+async function boot(){LOCAL=localStorage.getItem(LS_BLOB);try{const r=await fetch(REMOTE+"?t="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();if(/digivations-console-v1/.test(t))PUBLIC=t}}catch(_){}
+ if(!LOCAL&&!PUBLIC)return showSetup();showUnlock()}
+function showUnlock(err){$("#app").hidden=true;$("#gate").hidden=false;$("#gate").innerHTML=`<h2>DIGIVATIONS Outreach Console</h2><p class="rule">Staff only. Enter the console password to unlock the contact lists on this device.</p><form id="uf"><label class="l" for="pw">Password</label><input type="password" id="pw" autocomplete="current-password"><div class="acts"><button class="yes" type="submit">Unlock</button></div><div id="um" class="${err?"warn":"msg"}">${esc(err||"")}</div></form><p class="rule" style="margin-top:24px"><a href="#" id="forget">Not your data? Clear this device</a></p>`;
+ $("#pw").focus();$("#uf").addEventListener("submit",async e=>{e.preventDefault();const pw=$("#pw").value;if(!pw)return;$("#um").className="msg";$("#um").textContent="Unlocking…";await unlock(pw)});
+ $("#forget").addEventListener("click",e=>{e.preventDefault();if(confirm("Remove the console data and GitHub key saved on this device? The copy on GitHub is not affected.")){[LS_BLOB,LS_META,LS_TOK].forEach(k=>localStorage.removeItem(k));location.reload()}})}
+async function unlock(pw){let got=null,errs=0;for(const t of [LOCAL,PUBLIC]){if(!t)continue;try{const o=await openBlob(t,pw);got=got?{data:merge(got.data,o.data),key:got.key,salt:got.salt}:o}catch(_){errs++}}
+ if(!got){showUnlock("That password didn't unlock the data. Please try again.");return}
+ PW=pw;KEY=got.key;SALT=got.salt;DATA=norm(got.data);await loadToken();startApp();if(TOKEN)sync(false)}
+function showSetup(){$("#app").hidden=true;$("#gate").hidden=false;$("#gate").innerHTML=`<h2>Set up the outreach console</h2><p class="rule">No console data was found. Choose a password: it encrypts every contact and draft before anything is stored on this device or on GitHub.</p><form id="sf"><label class="l" for="p1">New password (at least 12 characters; four unrelated words works well)</label><input type="password" id="p1" autocomplete="new-password"><label class="l" for="p2">Type it again</label><input type="password" id="p2" autocomplete="new-password"><p class="rule" style="margin-top:10px"><b>Keep this password safe.</b> Nobody, including Claude or GitHub, can recover the data without it.</p><div class="acts"><button class="yes" type="submit">Create console</button></div><div id="sm"></div></form>`;
+ $("#sf").addEventListener("submit",async e=>{e.preventDefault();const a=$("#p1").value,b=$("#p2").value,m=$("#sm");if(a.length<12){m.className="warn";m.textContent="Please use at least 12 characters.";return}if(a!==b){m.className="warn";m.textContent="The two passwords don't match.";return}m.className="msg";m.textContent="Setting up…";
+  SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(a,SALT,ITER);PW=a;DATA=emptyData();GH=Object.assign({},DEF_GH);await persist();startApp();tab="add";render()})}
+function lock(){PW=KEY=SALT=DATA=TOKEN=null;LOCAL=localStorage.getItem(LS_BLOB);showUnlock()}
+
+/* ---------- app shell ---------- */
+function startApp(){$("#gate").hidden=true;$("#app").hidden=false;header();render()}
+function ago(t){if(!t)return "never";const s=Math.round((Date.now()-t)/1000);if(s<60)return "just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" h ago";return new Date(t).toLocaleDateString()}
+function header(busy){if(!DATA)return;$("#wsbar").innerHTML=Object.entries(WS).map(([k,l])=>`<button type="button" data-ws="${k}" aria-pressed="${k===ws}">${esc(l)}</button>`).join("");
+ const T=list("targets"),Q=list("queue");$("#counts").innerHTML=[[T.length,"contacts"],[T.filter(x=>x.status==="proposed").length,"to review"],[T.filter(x=>x.email).length,"with email"],[Q.filter(x=>x.status==="pending").length,"drafts waiting"],[Q.filter(x=>x.status==="approved").length,"approved, not sent"]].map(([n,l])=>`<span class="count"><b>${n}</b>${esc(l)}</span>`).join("");
+ $("#syncline").textContent=busy||(TOKEN?(META.dirty?"Saved on this device · not yet synced":"Synced with GitHub "+ago(META.lastSync)):"Saved on this device only · connect GitHub in Settings")}
+$("#wsbar")?.addEventListener("click",e=>{const b=e.target.closest("button[data-ws]");if(!b)return;ws=b.dataset.ws;lim=40;flt={q:"",seg:"all",st:"open",em:"all",tr:"all"};header();render()});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;tab=b.dataset.t;lim=40;document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render()});
+$("#syncbtn").addEventListener("click",()=>sync(true));$("#lockbtn").addEventListener("click",lock);
+function toast(t,bad){const v=$("#view");if(!v)return;const p=document.createElement("p");p.className=bad?"warn":"good";p.textContent=t;v.prepend(p);setTimeout(()=>p.remove(),7000)}
+function setTab(t){tab=t;document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.t===t)))}
+
+/* ---------- views ---------- */
+function render(){if(!DATA)return;const v=$("#view");setTab(tab);
+ if(tab==="targets")return renderTargets(v);if(tab==="queue"||tab==="approved")return renderQueue(v);if(tab==="add")return renderAdd(v);if(tab==="settings")return renderSettings(v)}
+function segs(){const s=new Set(ws==="dg"?DG_SEG:[]);list("targets").forEach(x=>x.segment&&s.add(x.segment));return [...s].sort()}
+function okT(x){const q=flt.q;if(flt.seg!=="all"&&x.segment!==flt.seg)return false;if(flt.st==="open"&&x.status==="rejected")return false;if(flt.st!=="open"&&flt.st!=="all"&&x.status!==flt.st)return false;if(flt.em==="has"&&!x.email)return false;if(flt.em==="none"&&x.email)return false;if(flt.em==="enq"&&x.origin!=="reply")return false;if(flt.em==="mine"&&!(x.origin||x.user_edited))return false;if(ws==="pf"&&flt.tr!=="all"&&x.track!==flt.tr)return false;
+ if(q&&![x.name,x.role,x.org,x.region,x.notes,x.email,x.segment,x.program,x.id].join(" ").toLowerCase().includes(q))return false;return true}
+function renderTargets(v){const all=list("targets"),items=all.filter(okT).sort((a,b)=>(a.status==="proposed"?0:1)-(b.status==="proposed"?0:1)||String(a.name||"").localeCompare(String(b.name||"")));
+ const sel=(id,cur,opts)=>`<select id="${id}">${opts.map(([k,l])=>`<option value="${esc(k)}"${k===cur?" selected":""}>${esc(l)}</option>`).join("")}</select>`;
+ v.innerHTML=`<div class="filters"><input type="search" id="fq" placeholder="Search name, school, town, notes" value="${esc(flt.q)}">${sel("fseg",flt.seg,[["all","All types"]].concat(segs().map(s=>[s,s])))}${sel("fst",flt.st,[["open","Proposed and approved"],["proposed","To review"],["approved","Approved"],["rejected","Rejected"],["all","All"]])}${sel("fem",flt.em,[["all","Any email"],["has","Has email"],["none","No email yet"],["enq","Website enquiries"],["mine","Added or edited by you"]])}${ws==="pf"?sel("ftr",flt.tr,[["all","All tracks"],["adult","Adults"],["youth","Youth 12–18 (parents and schools)"]]):""}</div>
+ <p class="rule">${items.length} of ${all.length} contacts. Approve a contact before writing to them. Adults only.</p>
+ <div id="cards">${items.slice(0,lim).map(card).join("")||`<p class="empty">${all.length?"No contacts match. Try clearing the search or filters.":"No contacts yet. Use + Add contact or email to import your list."}</p>`}</div>${items.length>lim?`<p class="msg">Showing ${lim} of ${items.length}. <button class="btn" data-more="1">Show more</button></p>`:""}`;
+ const re=()=>{lim=40;renderTargets(v);const f=$("#fq");if(document.activeElement!==f){}};
+ $("#fq").addEventListener("input",e=>{flt.q=e.target.value.trim().toLowerCase();lim=40;const pos=e.target.selectionStart;renderTargets(v);const f=$("#fq");f.focus();f.setSelectionRange(pos,pos)});
+ ["fseg","fst","fem","ftr"].forEach(id=>{const el=$("#"+id);if(el)el.addEventListener("change",()=>{const k={fseg:"seg",fst:"st",fem:"em",ftr:"tr"}[id];flt[k]=el.value;re()})})}
+function card(x){const u=safeUrl(x.source_url);return `<div class="card" data-id="${esc(x.id)}" data-c="targets"><div class="meta"><span class="tag st-${esc(x.status)}">${esc(x.status)}</span>${x.segment?`<span class="tag">${esc(x.segment)}</span>`:""}${ws==="pf"&&x.track?`<span class="tag">${esc(x.track)}</span>`:""}${x.origin?`<span class="tag new">${esc(ORIG[x.origin]||"added")}</span>`:""}${x.region?`<span>${esc(x.region)}</span>`:""}</div><div class="subj">${esc(x.name)}${x.role?" · "+esc(x.role):""}</div><div>${esc(x.org||"")}</div><div class="meta" style="margin-top:6px"><span>${esc(x.email||"no address yet")}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">source</a>`:""}</div>${x.program?`<div class="meta">${esc(x.program)}</div>`:""}${x.notes?`<div class="meta">${esc(x.notes)}</div>`:""}${x.email_source?`<div class="meta">Email from: ${esc(x.email_source)}</div>`:""}<div class="acts"><button data-a="editem">${x.email?"Change email":"Add email"}</button><button data-a="copyc">Copy contact</button>${x.status!=="approved"?`<button class="yes" data-a="tapprove">Approve</button>`:""}${x.status!=="rejected"?`<button class="no" data-a="treject">Reject</button>`:`<button data-a="trestore">Restore</button>`}</div></div>`}
+function renderQueue(v){const want=tab==="queue"?"pending":"approved",items=list("queue").filter(x=>x.status===want).sort((a,b)=>String(a.created||"").localeCompare(String(b.created||"")));
+ v.innerHTML=`<p class="rule">${tab==="queue"?"Edit any part of a draft, then Approve or Reject. Every message goes to an adult, never to a student.":"Copy the approved text, send it from your own email, then mark it sent."}</p>${tab==="queue"?`<div class="acts" style="margin:0 0 12px"><button data-a="newdraft">Write a new draft</button></div>`:""}
+ ${items.map(x=>`<div class="card" data-id="${esc(x.id)}" data-c="queue"><div class="meta"><span class="tag st-${esc(x.status)}">${esc(x.status)}</span>${x.segment?`<span class="tag">${esc(x.segment)}</span>`:""}${x.track?`<span class="tag">${esc(x.track)}</span>`:""}${x.channel?`<span>${esc(x.channel)}</span>`:""}</div><span class="dl">To</span><input type="text" class="f-to" value="${esc(x.to||"")}"><span class="dl">Subject</span><input type="text" class="f-subj" value="${esc(x.subject||"")}"><span class="dl">Text</span><textarea class="f-body">${esc(x.body||"")}</textarea><span class="dl">Note (optional)</span><input type="text" class="f-note" value="${esc(x.notes||"")}"><div class="acts"><button data-a="qcopy">Copy text</button><button data-a="qsave">Save edits</button>${tab==="queue"?`<button class="yes" data-a="qapprove">Approve</button><button class="no" data-a="qreject">Reject</button>`:`<button class="yes" data-a="qsent">Mark sent</button><button data-a="qback">Back to drafts</button>`}</div></div>`).join("")||`<p class="empty">${tab==="queue"?"Nothing waiting.":"Nothing approved and unsent."}</p>`}`}
+function renderAdd(v){const orOpts=Object.entries(ORIG).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("");
+ const typeField=ws==="dg"?`<label class="l" for="n_seg">Type</label><select id="n_seg">${DG_SEG.map(s=>`<option>${esc(s)}</option>`).join("")}</select>`:`<label class="l" for="n_track">Track</label><select id="n_track"><option value="adult">Adult</option><option value="youth">Youth 12–18 (parent, guardian, school or organisation)</option></select><label class="l" for="n_seg">Type (e.g. coach, HR leader, counsellor)</label><input type="text" id="n_seg">`;
+ v.innerHTML=`<p class="rule">Adding to: <b>${esc(WS[ws])}</b>. Only enter an address you saw published or that the person gave you, never a guessed one. New contacts arrive as proposed, for your approval.</p>
+ <div class="form"><h2>Import website enquiries</h2><p class="rule">Paste one or more enquiry emails from digivationsacademies.org, including the lines between “=== DIGIVATIONS ENQUIRY ===” and “=== END ===”. Playing Field applications belong in the Playing Field workspace.</p><textarea class="mono" id="imp"></textarea><div class="acts"><button class="yes" data-a="impgo">Import enquiries</button></div><div id="impmsg"></div></div>
+ <div class="form"><h2>Add a new contact</h2><label class="l" for="n_name">Name *</label><input type="text" id="n_name"><label class="l" for="n_role">Role or title</label><input type="text" id="n_role"><label class="l" for="n_org">Organisation *</label><input type="text" id="n_org"><label class="l" for="n_email">Email</label><input type="email" id="n_email" inputmode="email" autocapitalize="off" placeholder="leave blank if you don't have it yet"><label class="l" for="n_region">Town and state</label><input type="text" id="n_region">${typeField}<label class="l" for="n_orig">How you found them</label><select id="n_orig">${orOpts}</select><label class="l" for="n_src">Source: web link, or who introduced you</label><input type="text" id="n_src"><label class="l" for="n_notes">Notes</label><input type="text" id="n_notes"><label class="chk"><input type="checkbox" id="n_ok"><span>This person is an adult, and any email above was published or given to me directly, not guessed.</span></label><div class="acts"><button class="yes" data-a="addone">Add contact</button></div><div id="f1msg"></div></div>
+ <div class="form"><h2>Paste several at once</h2><p class="rule">One person per line, fields separated by | or a tab: <b>Name | Role | Organisation | Email | Town, State | Source</b>.</p><textarea class="mono" id="bulk"></textarea><label class="l" for="b_orig">How you found them</label><select id="b_orig">${orOpts}</select>${ws==="pf"?`<label class="l" for="b_track">Track</label><select id="b_track"><option value="adult">Adult</option><option value="youth">Youth 12–18</option></select>`:`<label class="l" for="b_seg">Type</label><select id="b_seg">${DG_SEG.map(s=>`<option>${esc(s)}</option>`).join("")}</select>`}<label class="chk"><input type="checkbox" id="b_ok"><span>All are adults, and every email was published or given to me directly, not guessed.</span></label><div class="acts"><button data-a="bulkcheck">Check list</button><button class="yes" data-a="bulkadd">Add all</button></div><div id="f2msg"></div></div>
+ <div class="form"><h2>Import from the Claude console</h2><p class="rule">In a Claude console, tap <b>+ Add contact or email → Export for website console</b>, then choose that file here. Contacts and drafts go into the matching workspace; anything already here is kept and merged.</p><input type="file" id="expfile" accept=".json,application/json" multiple><div id="f4msg"></div></div>
+ <div class="form"><h2>Take the list with you</h2><p class="rule">Download this workspace's contacts as a spreadsheet (CSV).</p><div class="acts"><button data-a="csv">Download contacts (CSV)</button></div></div>`;
+ $("#expfile").addEventListener("change",importExports)}
+function renderSettings(v){v.innerHTML=`<div class="form"><h2>Sync with GitHub</h2><p class="rule">Keeps every device in step by saving the <b>encrypted</b> data to your website repository (${esc(GH.owner)}/${esc(GH.repo)}, file ${esc(GH.path)}). Needs a GitHub key once per device.</p>
+ <p class="rule">${TOKEN?"<b>Connected.</b> Last synced "+esc(ago(META.lastSync))+".":"<b>Not connected on this device.</b>"}</p>
+ <ol class="rule"><li>On github.com: your picture → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li><li>Name it “Outreach console”, choose an expiry, and under <b>Repository access</b> pick <b>Only select repositories → ${esc(GH.repo)}</b>.</li><li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>. Generate, copy the key, and paste it below.</li></ol>
+ <label class="l" for="tok">GitHub key</label><input type="password" id="tok" autocomplete="off" placeholder="${TOKEN?"•••••• (saved, encrypted)":"github_pat_…"}">
+ <details style="margin-top:8px"><summary class="rule">Repository details</summary><label class="l">Owner</label><input type="text" id="gho" value="${esc(GH.owner)}"><label class="l">Repository</label><input type="text" id="ghr" value="${esc(GH.repo)}"><label class="l">Branch</label><input type="text" id="ghb" value="${esc(GH.branch)}"><label class="l">File</label><input type="text" id="ghp" value="${esc(GH.path)}"></details>
+ <div class="acts"><button class="yes" data-a="ghsave">Save and sync</button>${TOKEN?`<button class="no" data-a="ghforget">Remove key from this device</button>`:""}</div><div id="ghmsg"></div></div>
+ <div class="form"><h2>Change password</h2><p class="rule">Re-encrypts everything with the new password and syncs it. Other devices then unlock with the new password.</p><label class="l">Current password</label><input type="password" id="cp0"><label class="l">New password (at least 12 characters)</label><input type="password" id="cp1"><label class="l">New password again</label><input type="password" id="cp2"><div class="acts"><button data-a="cpw">Change password</button></div><div id="cpmsg"></div></div>
+ <div class="form"><h2>This device</h2><p class="rule">Lock when you step away. “Forget” removes the data and key stored on this device only; the copy on GitHub is untouched.</p><div class="acts"><button data-a="lock">Lock now</button><button class="no" data-a="forget">Forget this device</button></div></div>`}
+
+/* ---------- enquiry parsing ---------- */
+function parseEnquiries(txt){const blocks=[],re=/=+\s*DIGIVATIONS ENQUIRY\s*=+([\s\S]*?)=+\s*END\s*=+/gi;let m;while((m=re.exec(txt)))blocks.push(m[1]);if(!blocks.length&&/name\s*:/i.test(txt)&&/email\s*:/i.test(txt))blocks.push(txt);
+ return blocks.map(b=>{const o={};b.split(/\r?\n/).forEach(l=>{l=l.replace(/^[>\s*]+/,"");const i=l.indexOf(":");if(i>0){const k=l.slice(0,i).trim().toLowerCase(),val=l.slice(i+1).trim();if(val&&!(k in o))o[k]=val}});return o}).filter(o=>o.name||o.email)}
+function enqNote(o){const skip=["name","role","organisation","email","location","form","date"];return `Website enquiry (${o.form||"form"}, ${o.date||new Date().toISOString().slice(0,10)}). `+Object.keys(o).filter(k=>!skip.includes(k)).map(k=>k.charAt(0).toUpperCase()+k.slice(1)+": "+o[k]).join(" · ")+(/yes/i.test(o["confirmed 18 or older"]||"")?"":" · Age not confirmed: check before replying.")}
+function dupOf(o){const em=(o.email||"").toLowerCase(),nm=(o.name||"").trim().toLowerCase(),og=(o.org||"").trim().toLowerCase();return list("targets").find(t=>(em&&(t.email||"").toLowerCase()===em)||(nm&&(t.name||"").trim().toLowerCase()===nm&&(t.org||"").trim().toLowerCase()===og))}
+function mk(f,orig){const src=(f.src||"").trim(),isUrl=/^https:\/\//.test(src);const r={id:newId(),name:f.name.trim(),role:(f.role||"").trim(),org:(f.org||"").trim(),email:(f.email||"").trim(),region:(f.region||"").trim(),segment:f.seg||"",source_url:isUrl?src:"",email_source:f.email?(src||ORIG[orig]):"",notes:[(f.notes||"").trim(),isUrl?"":src].filter(Boolean).join(" · "),origin:orig,status:"proposed",added:new Date().toISOString()};if(ws==="pf")r.track=f.track||"adult";if(f.prog)r.program=f.prog;return r}
+function parseBulk(t){return t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{const c=(l.includes("\t")?l.split("\t"):l.split("|")).map(v=>v.trim());return {line:i+1,name:c[0]||"",role:c[1]||"",org:c[2]||"",email:c[3]||"",region:c[4]||"",src:c[5]||""}})}
+function checkBulk(rows){const bad=[],dup=[],ok=[];for(const r of rows){if(!r.name||!r.org){bad.push(`line ${r.line}: needs a name and an organisation`);continue}if(r.email&&!EMRX.test(r.email)){bad.push(`line ${r.line}: "${r.email}" is not a valid email`);continue}const d=dupOf(r);if(d){dup.push(`line ${r.line}: already listed (${d.name}, ${d.org||""})`);continue}ok.push(r)}return {bad,dup,ok}}
+function csv(){const H=["Name","Role","Organisation","Email","Email source","Type","Track","Region","Programme","How found","Status","Notes","Source"];const q=v=>{v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};return [H.join(",")].concat(list("targets").map(x=>[x.name,x.role,x.org,x.email,x.email_source,x.segment,x.track,x.region,x.program,ORIG[x.origin]||"",x.status,x.notes,x.source_url].map(q).join(","))).join("\r\n")}
+function download(name,text,type){const blob=new Blob(["﻿"+text],{type});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function importExports(e){const m=$("#f4msg"),files=[...e.target.files];let nt=0,nq=0;const bad=[];
+ for(const f of files){try{const j=JSON.parse(await f.text());if(j.format!=="digivations-export-v1"||!WS[j.workspace])throw 0;const W2=DATA.ws[j.workspace],now=Date.now();
+  for(const t of j.targets||[]){const id=String(t._id||t.id||newId());const rec=Object.assign({},t,{id});delete rec._id;rec._mod=now;const ex=W2.targets[id];if(!ex||(ex._mod||0)<=1||!ex.user_edited)W2.targets[id]=Object.assign({},ex||{},rec);nt++}
+  for(const q of j.queue||[]){const id=String(q._id||q.id||newId());const rec=Object.assign({},q,{id});delete rec._id;rec._mod=now;if(!W2.queue[id])W2.queue[id]=rec;nq++}}catch(_){bad.push(f.name)}}
+ DATA.updated=Date.now();await persist();header();m.className=bad.length?"warn":"good";m.textContent=`Imported ${nt} contacts and ${nq} drafts.`+(bad.length?" Not a console export: "+bad.join(", "):"")}
+
+/* ---------- actions ---------- */
+document.addEventListener("click",async e=>{
+ if(e.target.closest("button[data-more]")){lim+=40;render();return}
+ const b=e.target.closest("button[data-a]");if(!b||!DATA)return;const a=b.dataset.a,card=b.closest(".card"),id=card&&card.dataset.id,c=card&&card.dataset.c;const rec=id?W()[c][id]:null;
+ const copy=async t=>{try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(_){b.textContent="Copy blocked"}};
+ if(a==="copyc"){copy([rec.name,rec.role,rec.org,rec.email,rec.region].filter(Boolean).join("\n"));return}
+ if(a==="tapprove"||a==="treject"||a==="trestore"){const r=Object.assign({},rec,{status:a==="tapprove"?"approved":a==="treject"?"rejected":"proposed",reviewed:new Date().toISOString()});put("targets",r);render();return}
+ if(a==="editem"){if(!card.querySelector(".ed"))card.insertAdjacentHTML("beforeend",`<div class="ed"><label class="l">Email for ${esc(rec.name)}</label><input type="email" class="em" inputmode="email" autocapitalize="off" value="${esc(rec.email||"")}"><label class="l">Where it came from (web link, or “given to me by…”)</label><input type="text" class="es" value="${esc(rec.email_source||"")}"><label class="chk"><input type="checkbox" class="eok"><span>Published or given to me directly, not guessed.</span></label><div class="acts"><button class="yes" data-a="saveem">Save email</button><button data-a="canem">Cancel</button></div><div class="emsg"></div></div>`);card.querySelector(".em").focus();return}
+ if(a==="canem"){card.querySelector(".ed").remove();return}
+ if(a==="saveem"){const ed=card.querySelector(".ed"),m=ed.querySelector(".emsg"),em=ed.querySelector(".em").value.trim(),es=ed.querySelector(".es").value.trim();if(em&&!EMRX.test(em)){m.className="warn";m.textContent="That doesn't look like a complete email address.";return}if(em&&!ed.querySelector(".eok").checked){m.className="warn";m.textContent="Please tick the box to confirm the address wasn't guessed.";return}
+  const other=em&&list("targets").find(t=>t.id!==id&&(t.email||"").toLowerCase()===em.toLowerCase());if(other&&b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Save anyway";m.className="warn";m.textContent=`Already used for ${other.name}. Fine for a shared office inbox; press again to save.`;return}
+  put("targets",Object.assign({},rec,{email:em,email_source:es,user_edited:true}));render();return}
+ if(c==="queue"){const patch={to:card.querySelector(".f-to").value,subject:card.querySelector(".f-subj").value,body:card.querySelector(".f-body").value,notes:card.querySelector(".f-note").value,edited:true};
+  if(a==="qcopy"){copy([patch.subject?"Subject: "+patch.subject:"",patch.body].filter(Boolean).join("\n\n"));return}
+  const st={qapprove:"approved",qreject:"rejected",qsent:"sent",qback:"pending"}[a];const r=Object.assign({},rec,patch,st?{status:st,reviewed:new Date().toISOString()}:{});if(a==="qsent")r.sent=new Date().toISOString();put("queue",r);if(a==="qsave"){b.textContent="Saved"}else render();return}
+ if(a==="newdraft"){const r={id:newId("dr"),status:"pending",kind:"email",channel:"Email",to:"",subject:"",body:"",created:new Date().toISOString()};if(ws==="pf")r.track="adult";put("queue",r);render();return}
+ if(a==="addone"){const g=k=>(($("#n_"+k)||{}).value||""),m=$("#f1msg");const f={name:g("name"),role:g("role"),org:g("org"),email:g("email").trim(),region:g("region"),seg:g("seg"),track:g("track"),src:g("src"),notes:g("notes")};
+  if(!f.name.trim()||!f.org.trim()){m.className="warn";m.textContent="Please enter at least a name and an organisation.";return}if(f.email&&!EMRX.test(f.email)){m.className="warn";m.textContent="That doesn't look like a complete email address.";return}if(!$("#n_ok").checked){m.className="warn";m.textContent="Please tick the box to confirm the person is an adult and the email wasn't guessed.";return}
+  const d=dupOf(f);if(d&&b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Add anyway";m.className="warn";m.textContent=`Possible duplicate: ${d.name}${d.org?" at "+d.org:""}${d.email?" ("+d.email+")":""}. Press again to add a separate contact.`;return}
+  const r=mk(f,g("orig"));put("targets",r);renderAdd($("#view"));const m2=$("#f1msg");m2.className="good";m2.textContent=`Added ${r.name}. They're under Contacts, waiting for your approval.`;return}
+ if(a==="bulkcheck"||a==="bulkadd"){const m=$("#f2msg"),rows=parseBulk($("#bulk").value);if(!rows.length){m.className="warn";m.textContent="Paste at least one line first.";return}const r=checkBulk(rows),lines=[`${r.ok.length} ready to add.`].concat(r.dup.length?["Already listed:"].concat(r.dup):[]).concat(r.bad.length?["Needs fixing:"].concat(r.bad):[]);
+  if(a==="bulkcheck"||!r.ok.length){m.className=r.bad.length||!r.ok.length?"warn":"good";m.innerHTML=lines.map(esc).join("<br>");return}if(!$("#b_ok").checked){m.className="warn";m.textContent="Please tick the box to confirm all are adults and no email was guessed.";return}
+  const orig=$("#b_orig").value,seg=($("#b_seg")||{}).value||"",trk=($("#b_track")||{}).value||"adult";for(const row of r.ok){const x=mk(Object.assign(row,{seg,track:trk}),orig);x._mod=Date.now();W().targets[x.id]=x}DATA.updated=Date.now();await persist();renderAdd($("#view"));const m2=$("#f2msg");m2.className="good";m2.innerHTML=lines.slice(0,1).concat(["Added. They're under Contacts, waiting for your approval."]).map(esc).join("<br>");return}
+ if(a==="impgo"){const m=$("#impmsg"),items=parseEnquiries($("#imp").value);if(!items.length){m.className="warn";m.textContent="No enquiry found. Paste the whole email, including the lines between “=== DIGIVATIONS ENQUIRY ===” and “=== END ===”.";return}let added=0,merged=0;const res=[],bad=[];
+  for(const o of items){const em=(o.email||"").trim();if(em&&!EMRX.test(em)){bad.push(o.name||em);continue}const note=enqNote(o),ex=em&&list("targets").find(t=>(t.email||"").toLowerCase()===em.toLowerCase());
+   if(ex){ex.notes=[ex.notes,note].filter(Boolean).join(" | ");ex._mod=Date.now();merged++;res.push(`${o.name||em}: added to their existing record`);continue}
+   const role=o.role||"",iv=(o["interested in"]||"")+" "+(o.form||"");let seg,prog="",track="adult";
+   if(ws==="dg"){seg=/district|boces/i.test(role)?"districts":/principal|head of school|teacher|department|counsel/i.test(role)?"school leaders":/parent|guardian|youth|organisation|company/i.test(role)?"parent and youth orgs":"personal connections";prog=/communit/i.test(iv)?"DIGIVATIONS XGENS Communities":/educator/i.test(iv)?"DIGIVATIONS Institute":/academ|camp/i.test(iv)?"academies and camps":/playing field/i.test(iv)?"Playing Field of Life":""}
+   else{seg="Website: "+(o.form||"enquiry");track=/youth/i.test(iv)?"youth":"adult"}
+   const x=mk({name:o.name||em,role,org:o.organisation||"(individual)",email:em,region:o.location||"",seg,track,prog,src:"Website form: "+(o.form||""),notes:note},"reply");x.email_source="Sent by them through the website form";x._mod=Date.now();W().targets[x.id]=x;added++;res.push(`${x.name}: added`)}
+  DATA.updated=Date.now();await persist();renderAdd($("#view"));const m2=$("#impmsg");m2.className=bad.length?"warn":"good";m2.innerHTML=[`Imported ${added} new contact${added===1?"":"s"}; ${merged} added to existing contacts.`].concat(res).concat(bad.length?["Could not import: "+bad.join(", ")]:[]).map(esc).join("<br>");return}
+ if(a==="csv"){download((ws==="dg"?"DIGIVATIONS":"PlayingField")+"_contacts_"+new Date().toISOString().slice(0,10)+".csv",csv(),"text/csv");return}
+ if(a==="ghsave"){const m=$("#ghmsg"),tok=$("#tok").value.trim();GH={owner:$("#gho").value.trim()||DEF_GH.owner,repo:$("#ghr").value.trim()||DEF_GH.repo,branch:$("#ghb").value.trim()||"main",path:$("#ghp").value.trim()||REMOTE};if(!tok&&!TOKEN){m.className="warn";m.textContent="Paste the GitHub key first.";return}
+  const prev=TOKEN;TOKEN=tok||TOKEN;m.className="msg";m.textContent="Checking the key with GitHub…";try{await ghGet()}catch(err){TOKEN=prev;m.className="warn";m.textContent="That didn't work: "+err.message+". Check the key has Contents: Read and write on "+GH.repo+".";return}
+  await saveToken(TOKEN);m.className="good";m.textContent="Connected. Syncing now…";const ok=await sync(false);tab="settings";renderSettings($("#view"));const m2=$("#ghmsg");m2.className=ok?"good":"warn";m2.textContent=ok?"Connected and synced. Your encrypted data is saved on GitHub.":"Connected, but the first sync failed: "+LASTERR;return}
+ if(a==="ghforget"){localStorage.removeItem(LS_TOK);TOKEN=null;header();renderSettings($("#view"));return}
+ if(a==="cpw"){const m=$("#cpmsg"),p0=$("#cp0").value,p1=$("#cp1").value,p2=$("#cp2").value;if(p0!==PW){m.className="warn";m.textContent="The current password isn't right.";return}if(p1.length<12){m.className="warn";m.textContent="Please use at least 12 characters.";return}if(p1!==p2){m.className="warn";m.textContent="The new passwords don't match.";return}
+  m.className="msg";m.textContent="Re-encrypting…";if(TOKEN){try{const g=await ghGet();if(g.text){const rem=await openBlob(g.text,PW);DATA=merge(DATA,rem.data)}}catch(_){}}
+  SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(p1,SALT,ITER);PW=p1;if(TOKEN)await saveToken(TOKEN);await persist();if(TOKEN){clearTimeout(syncTimer);await sync(false)}m.className="good";m.textContent="Password changed."+(TOKEN?" On your other devices, unlock with the new password (allow a minute for GitHub to update), then paste the GitHub key again in Settings.":"");return}
+ if(a==="lock"){lock();return}
+ if(a==="forget"){if(confirm("Remove the console data and GitHub key from this device? The copy on GitHub is not affected.")){[LS_BLOB,LS_META,LS_TOK].forEach(k=>localStorage.removeItem(k));location.reload()}return}
+});
+window.addEventListener("beforeunload",e=>{if(TOKEN&&META.dirty&&DATA){e.preventDefault();e.returnValue=""}});
+let idle;const resetIdle=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(DATA)lock()},30*60*1000)};["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true}));resetIdle();
+if(!window.crypto||!crypto.subtle){$("#gate").innerHTML=`<p class="warn">This browser can't run the console securely. Open digivationsacademies.org/console.html in Safari or Chrome over https.</p>`}else boot();
+})();
+</script>
+</body>
+</html>
