@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIGIVATIONS COMMUNITIES · Innovation pipeline, advising and workforce development</title>
+<meta name="description" content="DIGIVATIONS COMMUNITIES connects people and organisations to enable new innovative thinking, products, businesses and educational paradigms. College and career advising, workforce development and innovation pipeline consulting.">
+<link rel="stylesheet" href="site.css">
+
+</head>
+<body>
+<nav class="topnav" aria-label="Site"><div class="wrap"><a class="brand" href="index.html">DIGI<span>VATIONS</span></a><a class="n" href="index.html">Home</a><a class="n" href="institute.html">Institute</a><a class="n" href="academies-and-camps.html">Academies & camps</a><a class="n" href="xgens.html">XGENS</a><a class="n" href="communities.html" aria-current="page">Communities</a><a class="n" href="playing-field.html">Playing Field of Life</a><a class="n" href="schools.html">For schools</a><a class="n" href="about.html">About</a></div></nav>
+<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · DIGIVATIONSCOMMUNITIES.org</p>
+<h1>Connecting people who might not otherwise meet, to create what none could alone.</h1>
+<p class="lead">DIGIVATIONS COMMUNITIES is focused on innovation pipeline development as well as education and learning. Individuals and organisations connect with others they might not otherwise readily meet, to collaborate and open new opportunities, with access to business development, mentoring and other resources.</p>
+<a class="btn" href="#join">Become a member</a><a class="btn ghost" href="#join">Make a tax-deductible donation</a></div></header>
+<section><div class="wrap">
+<h2>What Communities offers</h2>
+<div class="grid">
+<div class="card dg"><b>College and career advising</b>For students and their parents, from high school through college, graduate and professional school.</div>
+<div class="card dg"><b>Workforce development and the future of work</b>For early-career and established professionals finding their next step.</div>
+<div class="card dg"><b>Innovation pipeline consulting</b>Knowledge and technology translation from bench to company, product and process.</div>
+</div>
+<h3>Who we serve</h3>
+<p>Students (and their parents) in high school, college and university, graduate and professional schools; faculty; and early-career and established professionals.</p>
+<h3>Built on years of expertise</h3>
+<p>Business, design thinking, economics, education, entrepreneurship, corporate and intellectual property law, organisational development, management, and advanced scientific research and technology development.</p>
+<h3>Our driving mission</h3>
+<p>To fluidly connect others to enable new innovative thinking, methods, products, processes and businesses, as well as new educational paradigms.</p>
+</div></section>
+<section id="join"><div class="wrap">
+<h2>Become a founding member</h2>
+<p>DIGIVATIONS COMMUNITIES is developing organically under the auspices of the DIGIVATIONS INSTITUTE 501(c)(3) educational nonprofit, supported by tax-deductible donations. Anyone who donates at least $50 will, in addition to their tax deduction, be considered a founding community member and offered a heavily discounted yearly subscription.</p>
+<p>We invite you, at the very least, to explore our offerings and leave your information. We greatly appreciate a tax-deductible donation at any level, and a donation will ensure that we are in contact soon.</p>
+<p class="note" data-placeholder="donation-link">[PLACEHOLDER: donation link to be added]</p>
+<form id="cm">
+<div class="f"><label for="cn">Name</label><input id="cn" type="text" name="name" required></div>
+<div class="f"><label for="ce">Email</label><input id="ce" type="email" name="email" required></div>
+<div class="f"><label for="cr">I am</label><select id="cr" name="role"><option>A parent of a high school student</option><option>A college, graduate or professional student</option><option>Faculty</option><option>An early-career professional</option><option>An established professional</option><option>An organisation or company</option></select></div>
+<div class="f checks"><label style="font-weight:bold;color:var(--indigo)">Interested in</label>
+<label><input type="checkbox" name="interest" value="College and career advising"> College and career advising</label>
+<label><input type="checkbox" name="interest" value="Workforce development"> Workforce development and the future of work</label>
+<label><input type="checkbox" name="interest" value="Innovation pipeline consulting"> Innovation pipeline consulting</label>
+<label><input type="checkbox" name="interest" value="Founding membership"> Founding membership (donation of $50 or more)</label></div>
+<div class="f"><label for="cmsg">Tell us about your interests</label><textarea id="cmsg" name="message"></textarea></div>
+<p><button class="btn" type="submit">Send my information</button></p><p class="small" id="csent"></p>
+</form>
+<p class="small">Please do not submit information about anyone under 18; parents and guardians may write on their child’s behalf.</p>
+<p style="margin-top:26px">Thank you for the opportunity to learn more about your interests.</p>
+<p>All the best,<br><b>Drs. Steve and Anne Berman</b><br>Founders, DIGIVATIONS</p>
+<p class="note">DIGIVATIONS’ mission since its inception, teaching more than 5,000 students and 2,000 educators: “Inspiring the Next Generation of Innovators, Mentors and Leaders.”</p>
+</div></section>
+<footer><div class="wrap">
+<p>DIGIVATIONS XGENS COMMUNITIES · 757 Warren Road, Suite 4988, Ithaca, NY 14850 · <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org">Dr.Steve@DIGIVATIONSXGENS.org</a></p>
+<p>DIGIVATIONS is a NASA award-winning 501(c)(3) education nonprofit. We correspond about youth programmes only with parents, guardians, educators and organisations, never directly with students.</p>
+<p>Copyright © 2026 DIGIVATIONS XGENS COMMUNITIES. DIGIVATIONS is a trademark of Steven Lee Berman. All rights reserved.</p>
+</div></footer>
+<script>
+var TO="Dr.Steve@DIGIVATIONSXGENS.org";
+document.getElementById("cm").addEventListener("submit",function(e){e.preventDefault();var d=new FormData(e.target),l=[];d.forEach(function(v,k){l.push(k+": "+v)});
+window.location.href="mailto:"+TO+"?subject="+encodeURIComponent("DIGIVATIONS COMMUNITIES: "+(d.get("name")||""))+"&body="+encodeURIComponent(l.join("\n\n"));
+document.getElementById("csent").textContent="Your email program should open with your details ready to send. If nothing opens, please email "+TO+".";});
+</script>
+</body>
+</html>

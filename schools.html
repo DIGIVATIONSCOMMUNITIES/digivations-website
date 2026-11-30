@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIGIVATIONS for schools, districts and families</title>
+<meta name="description" content="Bring DIGIVATIONS programmes to middle and high school students: in-school programmes, educator development, academies and camps.">
+<link rel="stylesheet" href="site.css">
+
+</head>
+<body>
+<nav class="topnav" aria-label="Site"><div class="wrap"><a class="brand" href="index.html">DIGI<span>VATIONS</span></a><a class="n" href="index.html">Home</a><a class="n" href="institute.html">Institute</a><a class="n" href="academies-and-camps.html">Academies & camps</a><a class="n" href="xgens.html">XGENS</a><a class="n" href="communities.html">Communities</a><a class="n" href="playing-field.html">Playing Field of Life</a><a class="n" href="schools.html" aria-current="page">For schools</a><a class="n" href="about.html">About</a></div></nav>
+<header class="hero"><div class="wrap"><p class="eyebrow">For schools, districts and families</p>
+<h1>Bring DIGIVATIONS to your students.</h1>
+<p class="lead">For principals, teachers, counsellors, district and BOCES leaders, independent schools, parent associations and youth organisations serving grades 6 to 12.</p></div></header>
+<section><div class="wrap">
+<h2>Ways to work with us</h2>
+<div class="grid">
+<div class="card dg"><b>In-school programmes</b>Workshops and project units built on STEM + ARTS + HUMANITIES + KINESTHETICS.</div>
+<div class="card dg"><b>Educator development</b>Professional development for teachers and department teams through the DIGIVATIONS Institute.</div>
+<div class="card dg"><b>Academies and camps</b>Places for your students in our Ithaca academies and summer camps.</div>
+<div class="card pfc"><b>The Playing Field of Life, youth track</b>A version of the programme for ages 12 to 18, offered only through schools, parents and guardians.</div>
+</div>
+</div></section>
+<section id="enquire"><div class="wrap">
+<h2>Start a conversation</h2>
+<p class="small">This form is for adults: educators, administrators, parents, guardians and organisation leaders. Please do not submit students’ personal information.</p>
+<form id="sch">
+<div class="f"><label for="n">Your name</label><input id="n" type="text" name="name" required></div>
+<div class="f"><label for="r">Your role</label><select id="r" name="role"><option>Principal or head of school</option><option>Teacher or department head</option><option>Counsellor</option><option>District or BOCES leader</option><option>Parent or guardian</option><option>Youth organisation leader</option><option>Other</option></select></div>
+<div class="f"><label for="o">School or organisation</label><input id="o" type="text" name="organisation" required></div>
+<div class="f"><label for="e">Email</label><input id="e" type="email" name="email" required></div>
+<div class="f"><label for="l">City and state or province</label><input id="l" type="text" name="location"></div>
+<div class="f checks"><label style="font-weight:bold;color:var(--indigo)">Interested in</label>
+<label><input type="checkbox" name="interest" value="In-school programmes"> In-school programmes</label>
+<label><input type="checkbox" name="interest" value="Educator development"> Educator development</label>
+<label><input type="checkbox" name="interest" value="Academies and camps"> Academies and camps</label>
+<label><input type="checkbox" name="interest" value="Playing Field of Life youth track"> The Playing Field of Life youth track</label></div>
+<div class="f"><label for="m">Anything else we should know?</label><textarea id="m" name="message"></textarea></div>
+<p><button class="btn" type="submit">Send enquiry</button></p><p class="small" id="sent"></p>
+</form>
+</div></section>
+<footer><div class="wrap">
+<p>DIGIVATIONS XGENS COMMUNITIES · 757 Warren Road, Suite 4988, Ithaca, NY 14850 · <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org">Dr.Steve@DIGIVATIONSXGENS.org</a></p>
+<p>DIGIVATIONS is a NASA award-winning 501(c)(3) education nonprofit. We correspond about youth programmes only with parents, guardians, educators and organisations, never directly with students.</p>
+<p>Copyright © 2026 DIGIVATIONS XGENS COMMUNITIES. DIGIVATIONS is a trademark of Steven Lee Berman. All rights reserved.</p>
+</div></footer>
+<script>
+var TO="Dr.Steve@DIGIVATIONSXGENS.org";
+document.getElementById("sch").addEventListener("submit",function(e){e.preventDefault();var d=new FormData(e.target),l=[];d.forEach(function(v,k){l.push(k+": "+v)});
+window.location.href="mailto:"+TO+"?subject="+encodeURIComponent("DIGIVATIONS school enquiry: "+(d.get("organisation")||""))+"&body="+encodeURIComponent(l.join("\n\n"));
+document.getElementById("sent").textContent="Your email program should open with your enquiry ready to send. If nothing opens, please email "+TO+".";});
+</script>
+</body>
+</html>
