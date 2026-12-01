@@ -2,7 +2,7 @@
    To have enquiries delivered automatically (no visitor email program needed):
    1. Go to https://web3forms.com, enter Dr.Steve@DIGIVATIONSXGENS.org, and copy the access key they email you.
    2. Paste it between the quotes below and save (commit) this file. That is the only change needed. */
-var DIGI_FORM_KEY = "";
+var DIGI_FORM_KEY = "fd1e4bd1-ca7a-4016-bbb2-2c0b0d17cbbc";
 var DIGI_TO = "Dr.Steve@DIGIVATIONSXGENS.org";
 
 (function(){
