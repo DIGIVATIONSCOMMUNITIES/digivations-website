@@ -30,7 +30,7 @@ The School enquiry, Communities and Playing Field of Life forms all use `forms.j
 ## Still to fill in
 - `about.html`: Roald Hoffmann's title and short biography (hidden until ready)
 - `communities.html`: donation link (hidden until ready)
-- The reel link, the confirmed camp names and the 2027 dates
+- The reel link and the confirmed camp names
 
 ## Editing
 Each page is a single `.html` file. `build.py` is the script that generated these pages. Small text edits can be made directly in GitHub's editor (open the file, then the pencil icon).

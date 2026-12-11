@@ -26,6 +26,14 @@ def page(fn,title,desc,body,extra_head="",script=""):
     open(fn,"w").write(html)
 
 PILLARS='<div class="pillars"><span class="pill">STEM</span><span class="pill">ARTS</span><span class="pill">HUMANITIES</span><span class="pill">KINESTHETICS</span></div>'
+SUMMER_BLOCK='''<section><div class="wrap">
+<h2>Summer 2027 academies and camps</h2>
+<p>July 4 – August 14, 2027 · Ages 9–14 and 13–18 · Multiple summer sessions</p>
+<p>Located steps from Cornell’s Cascadilla Gorge. Explore Cornell and experience the natural wonders of Ithaca and the Finger Lakes.</p>
+<a class="poster" href="IMG_5383.png" aria-label="View the complete Summer 2027 poster at full resolution"><picture><source type="image/webp" srcset="summer-2027-960.webp 960w, summer-2027-1920.webp 1920w" sizes="(max-width: 1004px) calc(100vw - 44px), 960px"><img src="IMG_5383.png" width="3072" height="2048" alt="DIGIVATIONS Summer 2027 camps and academies: programme photographs, the Architecture of Discovery and the STEM, arts, humanities and kinesthetics curriculum."></picture></a>
+<p class="small">Tap or click the poster to view it at full resolution.</p>
+<a class="btn" href="https://digivationsacademiesandcamps.org">Register for Summer 2027</a>
+</div></section>'''
 
 # HOME
 page("index.html","DIGIVATIONS · NASA award-winning education since 1998",
@@ -36,6 +44,7 @@ f'''<header class="hero"><div class="wrap">
 <p class="lead">DIGIVATIONS helps young people and the adults who teach them turn curiosity into real work, through a curriculum that brings STEM + ARTS + HUMANITIES + KINESTHETICS together.</p>
 <a class="btn" href="schools.html">Bring DIGIVATIONS to your school</a><a class="btn ghost" href="playing-field.html">The Playing Field of Life for adults</a>
 </div></header>
+{SUMMER_BLOCK}
 <section><div class="wrap">
 <h2>WHY DIGIVATIONS? — The Architecture of Discovery</h2>
 <p>Explore an interconnected educational ecosystem where curiosity, imagination, creativity, collaboration and discovery cultivate human flourishing.</p>
@@ -88,6 +97,7 @@ page("academies-and-camps.html","DIGIVATIONS academies and camps","Hands-on DIGI
 f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS academies and camps · Ithaca, New York</p>
 <h1>Real labs, real questions, real work.</h1>
 <p class="lead">Our academies and camps give middle and high school students hands-on experience across science, the arts, the humanities and movement.</p></div></header>
+{SUMMER_BLOCK}
 <section><div class="wrap">
 <h2>What students do</h2>
 {PILLARS}
@@ -98,7 +108,7 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS academ
 <div class="card dg"><b>Model UN</b>Through <a href="xgens.html">DIGIVATIONS XGENS</a>, students train and join delegations to Cornell, Harvard, Yale and the UN in New York and Geneva.</div>
 </div>
 <p style="margin-top:22px"><b>Sliding-scale tuition scholarships:</b> reductions of up to $1,000 help children and young people take part in DIGIVATIONS Camp Demigod Institute’s overnight innovation and literary academies, pre-collegiate academies, Model UN and the 17 UN Sustainable Development Goals Institute.</p>
-<p class="note">Dates, locations and fees for 2027 will be posted here. Parents, guardians and schools can ask to be notified using the form on the <a href="schools.html">For schools</a> page.</p>
+<p class="note">For programme details and fees, visit our <a href="https://digivationsacademiesandcamps.org">academies and camps website</a>. Parents, guardians and schools can also contact us using the form on the <a href="schools.html">For schools</a> page.</p>
 </div></section>''')
 
 # COMMUNITIES
