@@ -1,4 +1,4 @@
-NAV=[("index.html","Home"),("institute.html","Institute"),("academies-and-camps.html","Academies & camps"),("xgens.html","XGENS"),("communities.html","Communities"),("playing-field.html","Playing Field of Life"),("schools.html","For schools"),("about.html","About")]
+NAV=[("index.html","Home"),("discovery/","Why DIGIVATIONS?"),("institute.html","Institute"),("academies-and-camps.html","Academies & camps"),("xgens.html","XGENS"),("communities.html","Communities"),("playing-field.html","Playing Field of Life"),("schools.html","For schools"),("about.html","About")]
 ADDR='DIGIVATIONS XGENS COMMUNITIES · 757 Warren Road, Suite 4988, Ithaca, NY 14850 · <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org">Dr.Steve@DIGIVATIONSXGENS.org</a>'
 def page(fn,title,desc,body,extra_head="",script=""):
     nav="".join(f'<a class="n" href="{h}"{" aria-current=\"page\"" if h==fn else ""}>{l}</a>' for h,l in NAV)
@@ -28,18 +28,23 @@ def page(fn,title,desc,body,extra_head="",script=""):
 PILLARS='<div class="pillars"><span class="pill">STEM</span><span class="pill">ARTS</span><span class="pill">HUMANITIES</span><span class="pill">KINESTHETICS</span></div>'
 
 # HOME
-page("index.html","DIGIVATIONS · NASA award-winning education since 1997",
+page("index.html","DIGIVATIONS · NASA award-winning education since 1998",
 "DIGIVATIONS joins science, the arts, the humanities and movement. Institute, academies and camps, XGENS Communities and The Playing Field of Life.",
 f'''<header class="hero"><div class="wrap">
-<p class="eyebrow">NASA award-winning education nonprofit · since 1997</p>
+<p class="eyebrow">NASA award-winning education nonprofit · since 1998</p>
 <h1>Learning that joins science, the arts, the humanities and the body.</h1>
 <p class="lead">DIGIVATIONS helps young people and the adults who teach them turn curiosity into real work, through a curriculum that brings STEM + ARTS + HUMANITIES + KINESTHETICS together.</p>
 <a class="btn" href="schools.html">Bring DIGIVATIONS to your school</a><a class="btn ghost" href="playing-field.html">The Playing Field of Life for adults</a>
 </div></header>
 <section><div class="wrap">
+<h2>WHY DIGIVATIONS? — The Architecture of Discovery</h2>
+<p>Explore an interconnected educational ecosystem where curiosity, imagination, creativity, collaboration and discovery cultivate human flourishing.</p>
+<a class="btn" href="discovery/">Explore the Discovery Experience</a>
+</div></section>
+<section><div class="wrap">
 <h2>Nearly three decades of results</h2>
 <div class="stats">
-<div class="stat"><div class="n">1997</div><div class="l">DIGIVATIONS founded</div></div>
+<div class="stat"><div class="n">1998</div><div class="l">DIGIVATIONS founded</div></div>
 <div class="stat"><div class="n">3</div><div class="l">peer-reviewed NASA grants for our institutes and camps</div></div>
 <div class="stat"><div class="n">~5,000</div><div class="l">students taught</div></div>
 <div class="stat"><div class="n">~2,000</div><div class="l">educators trained</div></div>
@@ -185,12 +190,12 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">For schools, distr
 
 # ABOUT
 page("about.html","About DIGIVATIONS","The history and leadership of DIGIVATIONS, DIGIVATIONS Institute, XGENS and DIGIVATIONS XGENS Communities.",
-'''<header class="hero"><div class="wrap"><p class="eyebrow">About</p><h1>Since 1997.</h1>
+'''<header class="hero"><div class="wrap"><p class="eyebrow">About</p><h1>Since 1998.</h1>
 <p class="lead">DIGIVATIONS began as a meeting place for technology, entertainment and education, and grew into a family of education nonprofits.</p></div></header>
 <section><div class="wrap">
 <h2>Our history</h2>
 <ul class="timeline">
-<li><b>1997</b> · DIGIVATIONS founded by Steven Lee Berman.</li>
+<li><b>1998</b> · DIGIVATIONS founded by Dr. Steven Lee Berman at UCLA.</li>
 <li><b>2000</b> · The DIGIVATIONS Conference at the Bacara, Santa Barbara, brings together more than 1,000 leaders from entertainment, technology and industry with world-class faculty.</li>
 <li><b>2010 onward</b> · DIGIVATIONS established as a Canadian corporation, then as a Washington nonprofit and federal 501(c)(3), with camps and institutes to follow.</li>
 <li><b>2015</b> · Steven and Anne Berman found the DIGIVATIONS Institute.</li>
