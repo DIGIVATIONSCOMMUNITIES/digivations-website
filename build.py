@@ -254,7 +254,7 @@ page("about.html","About DIGIVATIONS","The history and leadership of DIGIVATIONS
 
 # COMMUNITIES
 page("communities.html","DIGIVATIONS COMMUNITIES · Innovation pipeline, advising and workforce development","DIGIVATIONS COMMUNITIES connects people and organisations to enable new innovative thinking, products, businesses and educational paradigms. College and career advising, workforce development and innovation pipeline consulting.",
-'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Founded 1998</p>
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · DIGIVATIONS founded 1998</p>
 <h1>Connecting people who might not otherwise meet, to create what none could alone.</h1>
 <p class="lead">DIGIVATIONS COMMUNITIES is an accelerator, incubator and collaboratory for multidisciplinary talents to connect through discovery, innovation and new enterprises. Individuals and organisations meet across fields to explore collaboration, business development, mentoring and new opportunities.</p>
 <a class="btn" href="#services">Explore services</a><a class="btn ghost" href="#join">Make a tax-deductible donation</a></div></header>
@@ -294,7 +294,7 @@ page("communities.html","DIGIVATIONS COMMUNITIES · Innovation pipeline, advisin
 <div class="f"><label for="cmsg">Tell us about your interests</label><textarea id="cmsg" name="message"></textarea></div>
 <div class="f"><label><input type="checkbox" name="adult" required> I am 18 or older. Parents and guardians write on behalf of young people.</label></div>
 <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-<p><button class="btn" type="submit">Prepare email</button></p><p class="small" id="csent" data-digi-status role="status" aria-live="polite"></p>
+<p><button class="btn" type="submit">Send my information</button></p><p class="small" id="csent" data-digi-status role="status" aria-live="polite"></p>
 </form>
 <p class="small">Please do not submit information about anyone under 18; parents and guardians may write on their child’s behalf.</p>
 <p style="margin-top:26px">Thank you for the opportunity to learn more about your interests.</p>
@@ -304,7 +304,7 @@ page("communities.html","DIGIVATIONS COMMUNITIES · Innovation pipeline, advisin
 
 # COMMUNITY SERVICES
 page("college-guidance.html","College and graduate school planning · DIGIVATIONS COMMUNITIES","Planning conversations for college students and graduate or professional school applicants, with an editable browser-only application planner.",
-'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Founded 1998</p>
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · DIGIVATIONS founded 1998</p>
 <h1>Make a thoughtful next move in education.</h1>
 <p class="lead">College students and graduate or professional school applicants can bring questions, interests and next steps into a multidisciplinary planning conversation.</p>
 <a class="btn" href="graduate-planner.html">Open the application planner</a>
@@ -324,7 +324,7 @@ page("college-guidance.html","College and graduate school planning · DIGIVATION
 </div></section>''')
 
 page("career-development.html","Career development · DIGIVATIONS COMMUNITIES","Multidisciplinary career and workforce-development conversations for early-career and established professionals.",
-'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Workforce development</p>
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Workforce development</p>
 <h1>Build a career around what you can bring together.</h1>
 <p class="lead">For early-career and established professionals who are navigating a transition, exploring a new field or connecting skills across disciplines.</p>
 <a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Career%20development%20inquiry">Request an adult conversation</a></div></header>
@@ -341,7 +341,7 @@ page("career-development.html","Career development · DIGIVATIONS COMMUNITIES","
 </div></section>''')
 
 page("innovation-consulting.html","Institutional innovation consulting · DIGIVATIONS COMMUNITIES","Institutional innovation consulting, incubator and collaboratory conversations for multidisciplinary research, education and new enterprises.",
-'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Accelerator · incubator · collaboratory</p>
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Accelerator · incubator · collaboratory</p>
 <h1>Connect discovery to new possibilities.</h1>
 <p class="lead">A collaboratory for institutions and multidisciplinary teams exploring how research, creativity and expertise can move toward new ventures, products, processes and educational paradigms.</p>
 <a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Institutional%20innovation%20consulting%20inquiry">Discuss an institutional inquiry</a></div></header>
@@ -360,7 +360,7 @@ page("innovation-consulting.html","Institutional innovation consulting · DIGIVA
 </div></section>''')
 
 page("creative-production.html","Academic, creative and music production · DIGIVATIONS COMMUNITIES","Academic collaboration and creative services inquiries spanning music composition, production and multidisciplinary work.",
-'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Academic and creative services</p>
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Academic and creative services</p>
 <h1>Make room for ideas across disciplines.</h1>
 <p class="lead">Academic, creative and music inquiries for collaborators exploring composition, production, research and work that bridges fields.</p>
 <a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Academic%20and%20creative%20services%20inquiry">Discuss an adult inquiry</a></div></header>
@@ -385,7 +385,7 @@ page("graduate-planner.html","Graduate and professional application planner · D
 <a class="btn ghost" href="college-guidance.html">Planning guidance</a></div></header>
 <section id="planner"><div class="wrap">
 <h2>Your application plan</h2>
-<p class="note">Your entries stay in this browser tab and are not saved to a server or browser storage. You can organize up to 250 applications and 200 tasks per application. Export a JSON backup to keep your plan and import it later. Do not enter sensitive personal information. Verify every requirement and deadline directly with each program; dates are not automatically checked or guaranteed to be current.</p>
+<p class="note">Your entries stay in this browser tab and are not saved to a server or browser storage. Closing or reloading this page erases your plan unless you export a JSON backup first. You can import the backup later. You can organize up to 250 applications and 200 tasks per application. Do not enter sensitive personal information. Verify every requirement and deadline directly with each program; dates are not automatically checked or guaranteed to be current.</p>
 <div class="planner-tools" aria-label="Plan backup tools">
 <button class="btn" id="export-plan" type="button">Export plan</button>
 <button class="btn ghost planner-ghost" id="import-plan-button" type="button">Import plan</button>

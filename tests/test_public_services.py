@@ -109,6 +109,16 @@ class PublicServicesBuildTests(unittest.TestCase):
                 self.assertEqual(parser.navigation, NAVIGATION)
                 self.assertEqual(parser.canonicals, [f"https://digivationsacademies.org/{name}"])
 
+    def test_pillars_are_rendered_on_community_and_service_pages(self):
+        names = ["communities.html", "college-guidance.html", "career-development.html",
+                 "innovation-consulting.html", "creative-production.html"]
+        for name in names:
+            with self.subTest(page=name):
+                contents = (self.output / name).read_text(encoding="utf-8")
+                self.assertNotIn("{PILLARS}", contents)
+                for pillar in ("STEM", "ARTS", "HUMANITIES", "KINESTHETICS"):
+                    self.assertIn(f'<span class="pill">{pillar}</span>', contents)
+
     def test_generated_service_links_resolve(self):
         names = ["index.html", "communities.html", *SERVICE_PAGES]
         for name in names:
@@ -154,6 +164,7 @@ class PublicServicesBuildTests(unittest.TestCase):
         self.assertIn("application-planner.js", contents)
         self.assertIn("nothing is prefilled", contents.lower())
         self.assertIn("verify every requirement and deadline", contents.lower())
+        self.assertIn("closing or reloading this page erases your plan unless you export", contents.lower())
         self.assertIn("subject=Graduate%20and%20professional%20planning%20inquiry", contents)
         self.assertNotIn("data-digi-form", contents)
         for forbidden in ("fetch(", "XMLHttpRequest", "localStorage", "sessionStorage", "indexedDB", "sendBeacon"):
@@ -162,6 +173,12 @@ class PublicServicesBuildTests(unittest.TestCase):
         self.assertNotIn("fetch(", contents)
         self.assertIn("export-plan", parser.ids)
         self.assertIn("application-form", parser.ids)
+
+    def test_communities_form_retains_existing_submit_label(self):
+        contents = (self.output / "communities.html").read_text(encoding="utf-8")
+        self.assertIn('data-digi-form="Communities"', contents)
+        self.assertIn('type="submit">Send my information</button>', contents)
+        self.assertIn('src="forms.js"', contents)
 
     def test_donations_are_not_offered_as_payment_for_services(self):
         community_html = (self.output / "communities.html").read_text(encoding="utf-8").lower()
