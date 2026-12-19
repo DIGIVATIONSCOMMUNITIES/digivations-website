@@ -76,6 +76,14 @@ f'''<header class="hero"><div class="wrap">
 <h1>Learning that joins science, the arts, the humanities and the body.</h1>
 <p class="lead">DIGIVATIONS helps young people and the adults who teach them turn curiosity into real work, through a curriculum that brings STEM + ARTS + HUMANITIES + KINESTHETICS together.</p>
 <a class="btn" href="schools.html">Bring DIGIVATIONS to your school</a><a class="btn ghost" href="playing-field.html">The Playing Field of Life for adults</a>
+<div aria-label="Education and professional service links">
+<h2 style="color:#fff;margin-top:24px">Education, Career &amp; Creative Services</h2>
+<a class="btn ghost" href="college-guidance.html#education-pathways">Education &amp; College Pathways</a>
+<a class="btn ghost" href="graduate-planner.html#planning-products">Graduate &amp; Law School Planning</a>
+<a class="btn ghost" href="career-development.html#professional-pathways">Professional &amp; Innovation Pathways</a>
+<a class="btn ghost" href="creative-production.html#professional-pathways">Music &amp; Creative Pathways</a>
+<a class="btn ghost" href="innovation-consulting.html">Institutional Consulting</a>
+</div>
 </div></header>
 {SUMMER_BLOCK}
 <section><div class="wrap">
@@ -117,6 +125,11 @@ f'''<header class="hero"><div class="wrap">
 <div class="card dg"><b>Professional development</b>Explore transitions and opportunities across a working life.<a class="more" href="career-development.html">Explore career development →</a></div>
 <div class="card dg"><b>Institutional consulting</b>Connect research and multidisciplinary talent to new possibilities.<a class="more" href="innovation-consulting.html">Explore innovation consulting →</a></div>
 <div class="card dg"><b>Academic and creative production</b>Discuss creative work, music composition and production.<a class="more" href="creative-production.html">Explore creative services →</a></div>
+</div>
+<h2>Professional and Creative Pathways</h2>
+<div class="grid">
+<div class="card dg"><b>Professional &amp; Innovation Pathways</b>For students, emerging and established professionals: career strategy, invention, entrepreneurship, leadership and institutional development.<a class="more" href="career-development.html#professional-pathways">Explore professional pathways →</a></div>
+<div class="card dg"><b>Music &amp; Creative Pathways</b>Composition, performance, production, arts education, creative portfolios and professional opportunities.<a class="more" href="creative-production.html#professional-pathways">Explore creative pathways →</a></div>
 </div>
 <p><a class="btn" href="communities.html">Explore DIGIVATIONS COMMUNITIES</a></p>
 </div></section>''')
@@ -284,6 +297,11 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <div class="card dg"><b>Institutional innovation consulting</b>Collaboratory and pipeline development from research and ideas toward ventures, products and processes.<a class="more" href="innovation-consulting.html">Explore innovation consulting →</a></div>
 <div class="card dg"><b>Academic and creative production</b>Inquiries about academic collaboration, creative work, music composition and production.<a class="more" href="creative-production.html">Explore creative services →</a></div>
 </div>
+<h2>Professional and Creative Pathways</h2>
+<div class="grid">
+<div class="card dg"><b>Professional &amp; Innovation Pathways</b>For students, emerging and established professionals: career strategy, invention, entrepreneurship, leadership and institutional development.<a class="more" href="career-development.html#professional-pathways">Explore professional pathways →</a></div>
+<div class="card dg"><b>Music &amp; Creative Pathways</b>Composition, performance, production, arts education, creative portfolios and professional opportunities.<a class="more" href="creative-production.html#professional-pathways">Explore creative pathways →</a></div>
+</div>
 <h3>Who we serve</h3>
 <p>Students (and their parents) in high school, college and university, graduate and professional schools; faculty; and early-career and established professionals.</p>
 <p>We also serve institutions and organisations, including applicants to graduate and professional schools. Adults inquire for themselves. Parents or guardians make contact on behalf of young people under 18.</p>
@@ -389,7 +407,30 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 {PILLARS}
 <p>We bring STEM + ARTS + HUMANITIES + KINESTHETICS together without ranking one form of expertise above another. The first step is a conversation about fit and scope; outcomes and availability are not guaranteed.</p>
 <p class="small">The inquiry link opens your email program. You must review and send the message yourself; no form data is transmitted from this page.</p>
-</div></section>''')
+
+</div></section>
+<section id="professional-pathways"><div class="wrap">
+<h2>Professional &amp; Innovation Pathways</h2>
+<p>Explore career development, entrepreneurship, engineering, invention and intellectual property strategy, business development, institutional consulting and leadership. Inquiries may be considered by Dr. Steven Lee Berman according to scope and availability.</p>
+<div class="grid">
+<div class="card dg"><b>Students</b>Explore training, portfolios, internships and educational next steps.</div>
+<div class="card dg"><b>Early-career professionals</b>Build an opportunity strategy, experience, skills and professional networks.</div>
+<div class="card dg"><b>Established professionals</b>Plan a new direction, leadership, projects and collaborations.</div>
+</div>
+<h3>Build your individual professional profile</h3>
+<p class="note">This worksheet is for adults, parents, guardians and counselors. Use general descriptions only; do not enter names, contact details, private records, confidential inventions, unpublished works or other sensitive information. Nothing is transmitted or saved by this website. Export before closing or reloading this page.</p>
+<fieldset class="planner-fieldset"><legend>Professional background and aspirations</legend><div class="planner-form-grid" id="professional-profile-fields"></div></fieldset>
+<h3>Choose a planning pathway</h3>
+<div class="f"><label for="professional-pathway-choice">Pathway</label><select id="professional-pathway-choice"><option value="career">Career direction and transition</option><option value="innovation">Innovation, invention and entrepreneurship</option><option value="leadership">Leadership, consulting and institutional development</option></select></div>
+<div id="professional-pathway-rows"></div>
+<div class="planner-tools"><button type="button" class="btn" id="professional-export">Export profile and Excel-compatible worksheet</button><button type="button" class="btn ghost planner-ghost" id="professional-clear">Clear worksheet</button></div>
+<p id="professional-status" role="status" aria-live="polite" class="small"></p>
+<h3>Personalized workbooks and advisory services</h3>
+<p>Individuals, counselors and institutions may request customized opportunity research, strategic workbooks, mentoring and consultations. Quotations are individually determined by scope, time and circumstances; no checkout, secure submission, automatic research, licensing or engagement is enabled.</p>
+<a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Professional%20and%20innovation%20pathway%20inquiry">Request an individual quotation</a>
+<p class="small">An adult must review and send the email. Do not attach confidential information. Research, dates and eligibility must be verified with the relevant organizations.</p>
+<p><a href="creative-production.html#professional-pathways">Explore Music &amp; Creative Pathways</a> · <a href="college-guidance.html#education-pathways">Education pathways</a> · <a href="graduate-planner.html">Graduate and professional school planning</a></p>
+</div></section>''',script='<script src="professional-pathways.js" defer></script>')
 
 page("innovation-consulting.html","Institutional innovation consulting · DIGIVATIONS COMMUNITIES","Institutional innovation consulting, incubator and collaboratory conversations for multidisciplinary research, education and new enterprises.",
 f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Accelerator · incubator · collaboratory</p>
@@ -425,7 +466,30 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 {PILLARS}
 <p>STEM + ARTS + HUMANITIES + KINESTHETICS belong in the same conversation. Each inquiry is considered individually; this page does not promise availability, representation, licensing or production services.</p>
 <p class="small">The link opens your email program. No message is sent until you review and send it. Adults may inquire for themselves; parents and guardians make contact for anyone under 18.</p>
-</div></section>''')
+
+</div></section>
+<section id="professional-pathways"><div class="wrap">
+<h2>Music &amp; Creative Pathways</h2>
+<p>Explore composition, performance, music and creative production, arts education, portfolios, residencies, grants, fellowships and interdisciplinary collaboration. Inquiries involving Anne Deane Berman, PhD, are subject to her independent professional consent and availability.</p>
+<div class="grid">
+<div class="card dg"><b>Students</b>Explore training, portfolios, internships and educational next steps.</div>
+<div class="card dg"><b>Early-career professionals</b>Build an opportunity strategy, experience, skills and professional networks.</div>
+<div class="card dg"><b>Established professionals</b>Plan a new direction, leadership, projects and collaborations.</div>
+</div>
+<h3>Build your individual professional profile</h3>
+<p class="note">This worksheet is for adults, parents, guardians and counselors. Use general descriptions only; do not enter names, contact details, private records, confidential inventions, unpublished works or other sensitive information. Nothing is transmitted or saved by this website. Export before closing or reloading this page.</p>
+<fieldset class="planner-fieldset"><legend>Professional background and aspirations</legend><div class="planner-form-grid" id="professional-profile-fields"></div></fieldset>
+<h3>Choose a planning pathway</h3>
+<div class="f"><label for="professional-pathway-choice">Pathway</label><select id="professional-pathway-choice"><option value="music">Music composition and performance</option><option value="production">Creative production and interdisciplinary projects</option><option value="opportunity">Arts education, portfolios and professional opportunities</option></select></div>
+<div id="professional-pathway-rows"></div>
+<div class="planner-tools"><button type="button" class="btn" id="professional-export">Export profile and Excel-compatible worksheet</button><button type="button" class="btn ghost planner-ghost" id="professional-clear">Clear worksheet</button></div>
+<p id="professional-status" role="status" aria-live="polite" class="small"></p>
+<h3>Personalized workbooks and advisory services</h3>
+<p>Individuals, counselors and institutions may request customized opportunity research, strategic workbooks, mentoring and consultations. Quotations are individually determined by scope, time and circumstances; no checkout, secure submission, automatic research, licensing or engagement is enabled.</p>
+<a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Music%20and%20creative%20pathway%20inquiry">Request an individual quotation</a>
+<p class="small">An adult must review and send the email. Do not attach confidential information. Research, dates and eligibility must be verified with the relevant organizations.</p>
+<p><a href="career-development.html#professional-pathways">Explore Professional &amp; Innovation Pathways</a> · <a href="college-guidance.html#education-pathways">Education pathways</a> · <a href="graduate-planner.html">Graduate and professional school planning</a></p>
+</div></section>''',script='<script src="professional-pathways.js" defer></script>')
 
 planner_script = '<script src="application-planner.js" defer></script><script src="applicant-profile.js" defer></script>'
 page("graduate-planner.html","Graduate and professional application planner · DIGIVATIONS COMMUNITIES","A free, browser-only planning workspace for organizing graduate and professional school applications, tasks and user-entered deadlines.",
