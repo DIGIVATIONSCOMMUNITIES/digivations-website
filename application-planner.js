@@ -5,6 +5,7 @@
   var appTypes = ["graduate", "professional"];
   var plan = [];
   var editingId = null;
+  var domIdSequence = 0;
   var form = document.getElementById("application-form");
   var list = document.getElementById("application-list");
   var empty = document.getElementById("empty-plan");
@@ -76,7 +77,7 @@
     editForm.dataset.applicationId = application.id;
     editForm.dataset.taskId = task.id;
 
-    var titleId = "task-title-" + task.id;
+    var titleId = "task-title-" + (++domIdSequence);
     var titleLabel = element("label", "Task", "small");
     titleLabel.htmlFor = titleId;
     var titleInput = document.createElement("input");
@@ -87,7 +88,7 @@
     titleInput.maxLength = 160;
     titleInput.value = task.title;
 
-    var dueId = "task-due-" + task.id;
+    var dueId = "task-due-" + (++domIdSequence);
     var dueLabel = element("label", "Task deadline", "small");
     dueLabel.htmlFor = dueId;
     var dueInput = document.createElement("input");
@@ -146,7 +147,7 @@
     var addTask = element("form", undefined, "add-task-form");
     addTask.dataset.action = "add-task";
     addTask.dataset.applicationId = application.id;
-    var titleId = "new-task-" + application.id;
+    var titleId = "new-task-" + (++domIdSequence);
     var titleLabel = element("label", "Add a task", "small");
     titleLabel.htmlFor = titleId;
     var title = document.createElement("input");
@@ -155,7 +156,7 @@
     title.type = "text";
     title.maxLength = 160;
     title.required = true;
-    var dueId = "new-task-due-" + application.id;
+    var dueId = "new-task-due-" + (++domIdSequence);
     var dueLabel = element("label", "Task deadline (optional)", "small");
     dueLabel.htmlFor = dueId;
     var due = document.createElement("input");
@@ -173,6 +174,15 @@
     return card;
   }
 
+  function updateSummary() {
+    var tasks = plan.flatMap(function (entry) { return entry.tasks; });
+    var done = tasks.filter(function (task) { return task.complete; }).length;
+    var dates = plan.filter(function (entry) { return entry.deadline && entry.status !== "decided" && entry.status !== "submitted" && entry.status !== "waiting"; }).map(function (entry) { return entry.deadline; });
+    tasks.forEach(function (task) { if (!task.complete && task.dueDate) dates.push(task.dueDate); });
+    dates.sort();
+    document.getElementById("plan-summary").textContent = plan.length + " applications | " + done + " of " + tasks.length + " tasks complete | Earliest outstanding entered deadline: " + (dates[0] || "None");
+  }
+
   function render() {
     var filterStatus = document.getElementById("filter-status").value;
     var filterType = document.getElementById("filter-type").value;
@@ -183,6 +193,8 @@
         && (!query || (application.schoolName + " " + application.program).toLocaleLowerCase().includes(query));
     });
 
+    domIdSequence = 0;
+    updateSummary();
     list.replaceChildren();
     visible.forEach(function (application) {
       list.appendChild(renderApplication(application));
@@ -267,10 +279,16 @@
     event.preventDefault();
     if (!form.reportValidity()) return;
     var data = new FormData(form);
+    var schoolName = String(data.get("schoolName")).trim();
+    var program = String(data.get("program")).trim();
+    if (!schoolName || !program) {
+      announce("Enter a school name and program, not only spaces.");
+      return;
+    }
     var application = {
       id: editingId || makeId(),
-      schoolName: String(data.get("schoolName")).trim(),
-      program: String(data.get("program")).trim(),
+      schoolName: schoolName,
+      program: program,
       type: String(data.get("type")),
       status: String(data.get("status")),
       deadline: String(data.get("deadline")),
@@ -340,6 +358,7 @@
     var task = application && byTask(application, toggle.dataset.taskId);
     if (!task) return;
     task.complete = toggle.checked;
+    updateSummary();
     announce("Task status updated in this tab.");
   });
 
@@ -351,6 +370,11 @@
     var application = byId(taskForm.dataset.applicationId);
     if (!application) return;
     var data = new FormData(taskForm);
+    var title = String(data.get("title")).trim();
+    if (!title) {
+      announce("Enter a task title, not only spaces.");
+      return;
+    }
     if (taskForm.dataset.action === "add-task") {
       if (application.tasks.length >= 200) {
         announce("This application already has the maximum of 200 tasks.");
@@ -358,7 +382,7 @@
       }
       application.tasks.push({
         id: makeId(),
-        title: String(data.get("title")).trim(),
+        title: title,
         dueDate: String(data.get("dueDate")),
         complete: false
       });
@@ -366,7 +390,7 @@
     } else if (taskForm.dataset.action === "edit-task") {
       var task = byTask(application, taskForm.dataset.taskId);
       if (!task) return;
-      task.title = String(data.get("title")).trim();
+      task.title = title;
       task.dueDate = String(data.get("dueDate"));
       announce("Task updated in this tab.");
     }
@@ -408,6 +432,10 @@
       var imported = data.applications.map(function (application) {
         return importApplication(application, ids);
       });
+      if (plan.length && !window.confirm("Replace the current plan with this backup? Export the current plan first if needed.")) {
+        announce("Import cancelled; current plan retained.");
+        return;
+      }
       plan = imported;
       resetForm();
       render();

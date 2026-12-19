@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-BUILD_ONLY = {
+REQUESTED_PAGES = {
     item.strip() for item in os.environ.get("DIGI_BUILD_ONLY", "").split(",") if item.strip()
 }
 BASE_URL = "https://digivationsacademies.org"
@@ -9,12 +9,25 @@ CANONICAL_PAGES = {
     "index.html", "communities.html", "college-guidance.html", "graduate-planner.html",
     "career-development.html", "innovation-consulting.html", "creative-production.html",
 }
+# Preserve the original independent HTML pages. Only the previously approved
+# public-service generated outputs may be rebuilt in this review candidate.
+PROTECTED_PAGES = frozenset({
+    "institute.html", "academies-and-camps.html", "xgens.html",
+    "schools.html", "about.html", "playing-field.html",
+})
+NORMAL_OUTPUTS = frozenset(CANONICAL_PAGES | {"sitemap.xml", "robots.txt"})
+if REQUESTED_PAGES - NORMAL_OUTPUTS:
+    raise ValueError("Unknown or protected build output; original pages are not generated")
+BUILD_ONLY = REQUESTED_PAGES or NORMAL_OUTPUTS
+# Phase 1: reject preview modes; draft media and giving routes are not shipped.
+if os.environ.get("DIGI_REVIEW_MEDIA_NAV"):
+    raise ValueError("Phase 1 does not generate draft preview routes")
 SITE_LINKS = '<p class="sites">Our other websites: <a href="https://xgens.org" target="_blank" rel="noopener">XGENS.org</a> · <a href="https://digivationsxgens.org" target="_blank" rel="noopener">DIGIVATIONSXGENS.org</a> · <a href="https://digivationscommunities.org" target="_blank" rel="noopener">DIGIVATIONSCOMMUNITIES.org</a> · <a href="https://digivationsacademiesandcamps.org" target="_blank" rel="noopener">DIGIVATIONSACADEMIESANDCAMPS.org</a></p>'
 
 NAV=[("index.html","Home"),("discovery/","Why DIGIVATIONS?"),("institute.html","Institute"),("academies-and-camps.html","Academies & camps"),("xgens.html","XGENS"),("communities.html","Communities"),("playing-field.html","Playing Field of Life"),("schools.html","For schools"),("about.html","About")]
 ADDR='DIGIVATIONS XGENS COMMUNITIES · 757 Warren Road, Suite 4988, Ithaca, NY 14850 · <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org">Dr.Steve@DIGIVATIONSXGENS.org</a>'
 def page(fn,title,desc,body,extra_head="",script=""):
-    if BUILD_ONLY and fn not in BUILD_ONLY:
+    if fn in PROTECTED_PAGES or fn not in BUILD_ONLY:
         return
     canonical = f'<link rel="canonical" href="{BASE_URL}/{"" if fn == "index.html" else fn}">' if fn in CANONICAL_PAGES else ""
     footer_links = SITE_LINKS if fn in CANONICAL_PAGES else ""
@@ -254,10 +267,11 @@ page("about.html","About DIGIVATIONS","The history and leadership of DIGIVATIONS
 
 # COMMUNITIES
 page("communities.html","DIGIVATIONS COMMUNITIES · Innovation pipeline, advising and workforce development","DIGIVATIONS COMMUNITIES connects people and organisations to enable new innovative thinking, products, businesses and educational paradigms. College and career advising, workforce development and innovation pipeline consulting.",
-f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · DIGIVATIONS founded 1998</p>
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · <a href="https://digivationscommunities.org" target="_blank" rel="noopener" style="color:inherit">DIGIVATIONSCOMMUNITIES.org</a> · DIGIVATIONS founded 1998</p>
 <h1>Connecting people who might not otherwise meet, to create what none could alone.</h1>
-<p class="lead">DIGIVATIONS COMMUNITIES is an accelerator, incubator and collaboratory for multidisciplinary talents to connect through discovery, innovation and new enterprises. Individuals and organisations meet across fields to explore collaboration, business development, mentoring and new opportunities.</p>
-<a class="btn" href="#services">Explore services</a><a class="btn ghost" href="#join">Make a tax-deductible donation</a></div></header>
+<p class="lead">DIGIVATIONS COMMUNITIES is focused on innovation pipeline development as well as education and learning. Individuals and organisations connect with others they might not otherwise readily meet, to collaborate and open new opportunities, with access to business development, mentoring and other resources.</p>
+<p>DIGIVATIONS COMMUNITIES is an accelerator, incubator and collaboratory for multidisciplinary talents to connect through discovery, innovation and new enterprises.</p>
+<a class="btn" href="#services">Explore services</a><a class="btn ghost" href="#join">Membership inquiries</a><a class="btn ghost" href="#join">Giving inquiries</a></div></header>
 <section><div class="wrap">
 <h2>STEM + ARTS + HUMANITIES + KINESTHETICS</h2>
 {PILLARS}
@@ -271,15 +285,16 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <div class="card dg"><b>Academic and creative production</b>Inquiries about academic collaboration, creative work, music composition and production.<a class="more" href="creative-production.html">Explore creative services →</a></div>
 </div>
 <h3>Who we serve</h3>
-<p>College students; graduate and professional school applicants; faculty; early-career and established professionals; and institutions and organisations. Adults inquire for themselves. Parents or guardians make contact on behalf of young people under 18.</p>
+<p>Students (and their parents) in high school, college and university, graduate and professional schools; faculty; and early-career and established professionals.</p>
+<p>We also serve institutions and organisations, including applicants to graduate and professional schools. Adults inquire for themselves. Parents or guardians make contact on behalf of young people under 18.</p>
 <h3>Built on years of expertise</h3>
 <p>Business, design thinking, economics, education, entrepreneurship, corporate and intellectual property law, organisational development, management, and advanced scientific research and technology development.</p>
 <h3>Our driving mission</h3>
-<p>To fluidly connect multidisciplinary talent and organisations to enable new thinking, methods, products, processes and businesses, as well as new educational paradigms.</p>
+<p>To fluidly connect others to enable new innovative thinking, methods, products, processes and businesses, as well as new educational paradigms.</p>
 </div></section>
 <section id="join"><div class="wrap">
-<h2>Become a founding member</h2>
-<p>DIGIVATIONS COMMUNITIES is developing organically under the auspices of the DIGIVATIONS INSTITUTE 501(c)(3) educational nonprofit, supported by tax-deductible donations. Earlier materials described a $50 founding-member donation alongside a discounted yearly subscription. That proposal is not an active offer: this site does not sell a membership subscription or promise a discount. Any separately authorized commercial service would have its own terms and price; donations do not pay tuition or commercial fees.</p>
+<h2>Founding membership inquiries</h2>
+<p>DIGIVATIONS COMMUNITIES is developing organically under the auspices of the DIGIVATIONS INSTITUTE 501(c)(3) educational nonprofit, supported by charitable giving. Earlier materials described a founding-member donation alongside a discounted yearly subscription. That proposal is not an active offer: this site does not sell a membership subscription or promise a discount. Any separately authorized commercial service would have its own terms and price; donations do not pay tuition or commercial fees.</p>
 <p>We invite you to explore our offerings and get in touch. Donations support the nonprofit educational mission and are separate from tuition and commercial service fees. No donation, tuition or service payment is accepted through this website, and an inquiry does not initiate a payment.</p>
 <p class="note">No donation link is configured. To discuss charitable support, an adult may <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=DIGIVATIONS%20COMMUNITIES%20donation%20inquiry">email the DIGIVATIONS team</a>. Any email must be reviewed and sent by you.</p>
 <form id="cm" data-digi-form="Communities">
@@ -290,7 +305,7 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <label><input type="checkbox" name="interest" value="College and career advising"> College and career advising</label>
 <label><input type="checkbox" name="interest" value="Workforce development"> Workforce development and the future of work</label>
 <label><input type="checkbox" name="interest" value="Innovation pipeline consulting"> Innovation pipeline consulting</label>
-<label><input type="checkbox" name="interest" value="Founding membership"> Founding membership (donation of $50 or more)</label></div>
+<label><input type="checkbox" name="interest" value="Founding membership"> Founding membership (interest only; no payment)</label></div>
 <div class="f"><label for="cmsg">Tell us about your interests</label><textarea id="cmsg" name="message"></textarea></div>
 <div class="f"><label><input type="checkbox" name="adult" required> I am 18 or older. Parents and guardians write on behalf of young people.</label></div>
 <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -392,6 +407,7 @@ page("graduate-planner.html","Graduate and professional application planner · D
 <input id="import-plan-file" type="file" accept="application/json,.json" hidden>
 <button class="btn ghost planner-ghost" id="clear-plan" type="button">Clear plan</button>
 </div>
+<p id="plan-summary" class="note" role="status" aria-live="polite"></p>
 <p id="planner-status" class="small" role="status" aria-live="polite"></p>
 <form id="application-form">
 <fieldset class="planner-fieldset">
@@ -423,7 +439,7 @@ page("graduate-planner.html","Graduate and professional application planner · D
 <p class="small">Adults may <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Graduate%20and%20professional%20planning%20inquiry">contact DIGIVATIONS</a> by email. The link opens your email program; you must review and send the message yourself. For anyone under 18, a parent or guardian must make contact.</p>
 </div></section>''',script=planner_script)
 
-if not BUILD_ONLY or "sitemap.xml" in BUILD_ONLY:
+if "sitemap.xml" in BUILD_ONLY:
     sitemap_pages = (
         "index.html", "discovery/", "institute.html", "academies-and-camps.html",
         "xgens.html", "communities.html", "college-guidance.html", "graduate-planner.html",
@@ -440,6 +456,7 @@ if not BUILD_ONLY or "sitemap.xml" in BUILD_ONLY:
         + entries + "\n</urlset>\n",
         encoding="utf-8",
     )
+if "robots.txt" in BUILD_ONLY:
     Path("robots.txt").write_text(f"Sitemap: {BASE_URL}/sitemap.xml\n", encoding="utf-8")
 
 print("built")

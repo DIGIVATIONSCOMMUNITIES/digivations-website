@@ -55,7 +55,7 @@ footer .sites{font-weight:600}footer .sites a{text-decoration:underline}
 .bio h4{margin:18px 0 6px;font-size:1.05em}.bio ul{padding-left:20px}.bio li{margin:0 0 8px;line-height:1.6}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .planner-tools,.application-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.planner-ghost{color:var(--indigo);border-color:var(--orange)}
+.btn.ghost.planner-ghost{color:var(--indigo);border-color:var(--orange)}
 .planner-fieldset{min-width:0;margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .planner-fieldset legend{padding:0 8px;color:var(--indigo);font-size:20px}
 .planner-form-grid,.planner-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 16px}
