@@ -1,0 +1,136 @@
+name: PR 9 isolated layout verification
+on:
+  push:
+    branches: [verify/pr9-layout-20261219]
+    paths: ['.github/workflows/pr9-layout-verification.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website' && github.event.before == 'edab5a2ac79407a179fdc58670f5e0592d8b6bfa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      CANDIDATE: edab5a2ac79407a179fdc58670f5e0592d8b6bfa
+      BASE: 1e781112cff24f88f531f04942902b05fb5350f1
+      VERIFY_HEAD: ${{ github.sha }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Confirm exact review source and extract only public test files
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin https://github.com/DIGIVATIONSCOMMUNITIES/digivations-website.git
+          git fetch --quiet --depth=6 origin "$VERIFY_HEAD"
+          test "$(git rev-parse FETCH_HEAD)" = "$VERIFY_HEAD"
+          test "$(git rev-parse "$VERIFY_HEAD^")" = "$CANDIDATE"
+          test "$(git diff --name-only "$CANDIDATE" "$VERIFY_HEAD")" = '.github/workflows/pr9-layout-verification.yml'
+          python3 - <<'PY'
+          import hashlib,subprocess,os
+          head=os.environ['CANDIDATE']; base=os.environ['BASE']
+          changed='build.py career-development.html college-guidance.html communities.html creative-production.html giving-center.html graduate-planner.html index.html innovation-consulting.html media-center.html media_giving.py sitemap.xml tests/test_media_giving_integration.py tests/test_service_directory.py'.split()
+          assert set(subprocess.check_output(['git','diff','--name-only',base,head],text=True).splitlines())==set(changed)
+          h=hashlib.sha256()
+          for name in sorted(changed):
+              content=subprocess.check_output(['git','show',head+':'+name])
+              h.update(name.encode()+b'\0'+hashlib.sha256(content).digest())
+          assert h.hexdigest()=='a1c3f9c4122310ff08c5e688d389d16796dd0bfc4919d37ab3d3c9597c4bfae5'
+          print('Exact PR9 candidate and all 14 file hashes verified; no form handler, domain, CSS, poster, or protected page changes.')
+          PY
+          mkdir site
+          git archive "$CANDIDATE" CNAME README.md IMG_5383.png about.html academies-and-camps.html applicant-profile.js applicant-strategy-example.xlsx application-planner.js build.py career-development.html college-guidance.html communities.html creative-production.html education-pathways.js giving-center.html graduate-planner.html index.html innovation-consulting.html institute.html media-center.html media_giving.py playing-field.html professional-pathways.js robots.txt schools.html site.css sitemap.xml staff.html summer-2027-1920.webp summer-2027-960.webp summer-2027-approved-1920.webp summer-2027-approved-960.webp summer-2027-approved-full.png xgens.html discovery/index.html discovery/social-preview.jpg discovery/README.md discovery/program.json tests/test_applicant_profile.cjs tests/test_education_pathways.cjs tests/test_professional_pathways.cjs tests/test_public_services.py tests/test_media_giving_integration.py tests/test_service_directory.py | tar -x -C site
+      - name: Verify regression tests and default generator
+        working-directory: site
+        run: |
+          set -eu
+          python3 -m unittest discover -s tests -v
+          node --test tests/*.cjs
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,subprocess,sys
+          def snapshot(): return {str(p):hashlib.sha256(p.read_bytes()).digest() for p in Path('.').rglob('*') if p.is_file()}
+          before=snapshot()
+          subprocess.run([sys.executable,'build.py'],check=True)
+          assert before==snapshot(),'Default generation changed files'
+          print('Default generation preserved every test-copy file byte-for-byte.')
+          PY
+      - name: Install standard isolated browser test tooling
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/digi-pr9-browser"
+          "$RUNNER_TEMP/digi-pr9-browser/bin/pip" install --disable-pip-version-check playwright==1.51.0
+          "$RUNNER_TEMP/digi-pr9-browser/bin/python" -m playwright install chromium
+      - name: Verify layouts, poster, navigation and inactive media/payment interfaces
+        working-directory: site
+        run: |
+          set -eu
+          "$RUNNER_TEMP/digi-pr9-browser/bin/python" - <<'PY'
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from functools import partial
+          from shutil import copyfile
+          import threading,tempfile
+          from playwright.sync_api import sync_playwright,expect
+          pages=['index.html','communities.html','college-guidance.html','graduate-planner.html','career-development.html','creative-production.html','innovation-consulting.html','media-center.html','giving-center.html']
+          assets=['site.css','application-planner.js','applicant-profile.js','education-pathways.js','professional-pathways.js','summer-2027-approved-960.webp','summer-2027-approved-1920.webp','summer-2027-approved-full.png']
+          class Quiet(SimpleHTTPRequestHandler):
+              def log_message(self,*args): pass
+          with tempfile.TemporaryDirectory() as temp:
+              for name in pages+assets: copyfile(name,Path(temp)/name)
+              server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=temp))
+              threading.Thread(target=server.serve_forever,daemon=True).start()
+              base=f'http://127.0.0.1:{server.server_port}/'
+              try:
+                  with sync_playwright() as p:
+                      browser=p.chromium.launch()
+                      for width in (390,768,1280):
+                          ctx=browser.new_context(viewport={'width':width,'height':844},service_workers='block')
+                          errors=[]; unexpected=[]
+                          def intercept(route):
+                              req=route.request
+                              if req.method=='GET' and req.url==base+'forms.js':
+                                  route.fulfill(status=200,content_type='application/javascript',body='/* inert fixture: no form submission */')
+                              elif req.method=='GET' and req.url.startswith(base):
+                                  route.continue_()
+                              else:
+                                  unexpected.append(req.method)
+                                  route.abort()
+                          ctx.route('**/*',intercept)
+                          page=ctx.new_page()
+                          page.on('pageerror',lambda err: errors.append(type(err).__name__))
+                          for name in pages:
+                              response=page.goto(base+name)
+                              assert response and response.ok,(width,name)
+                              expect(page.locator('h1').first).to_be_visible()
+                              expect(page.locator('nav[aria-label="Site"]')).to_be_visible()
+                              assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'),(width,name,'horizontal overflow')
+                              if name=='index.html':
+                                  poster=page.locator('.poster img')
+                                  poster.scroll_into_view_if_needed()
+                                  assert poster.evaluate('async img => {await img.decode(); return img.naturalWidth>0 && img.getBoundingClientRect().width>0}')
+                                  assert page.locator('.poster').get_attribute('href')=='summer-2027-approved-full.png'
+                                  for anchor in ('families-schools','architecture-services','media-resources'):
+                                      expect(page.locator('#'+anchor)).to_have_count(1)
+                              elif name=='communities.html':
+                                  expect(page.locator('form[data-digi-form]')).to_have_count(1)
+                                  expect(page.locator('input[name=adult]')).not_to_be_checked()
+                                  assert page.locator('input[name=adult]').evaluate('(el)=>el.required')
+                              elif name=='giving-center.html':
+                                  expect(page.locator('section[aria-labelledby="funds-title"] article')).to_have_count(9)
+                                  expect(page.locator('main')).to_contain_text('not yet enabled')
+                                  expect(page.locator('main form, main button')).to_have_count(0)
+                              elif name=='media-center.html':
+                                  expect(page.locator('main')).to_contain_text('No episodes or subscriptions are available here yet')
+                                  expect(page.locator('main form, main button')).to_have_count(0)
+                          for href in ('communities.html#services','media-center.html','giving-center.html'):
+                              page.goto(base+'index.html')
+                              page.locator('a[href="'+href+'"]').first.click()
+                              assert page.url==base+href,(width,href,page.url)
+                              expect(page.locator('h1').first).to_be_visible()
+                          assert not errors,errors
+                          assert not unexpected,unexpected
+                          ctx.close()
+                          print(f'{width}px: nine candidate pages, no horizontal overflow, approved poster decoded, three main navigation paths passed; static form markup preserved and media/giving inactive.')
+                      browser.close()
+              finally: server.shutdown()
+          PY
