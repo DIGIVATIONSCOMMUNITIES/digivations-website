@@ -13,9 +13,48 @@
 <nav class="topnav" aria-label="Site"><div class="wrap"><a class="brand" href="index.html">DIGI<span>VATIONS</span></a><a class="n" href="index.html">Home</a><a class="n" href="discovery/">Why DIGIVATIONS?</a><a class="n" href="institute.html">Institute</a><a class="n" href="academies-and-camps.html">Academies & camps</a><a class="n" href="xgens.html">XGENS</a><a class="n" href="communities.html">Communities</a><a class="n" href="playing-field.html">Playing Field of Life</a><a class="n" href="schools.html">For schools</a><a class="n" href="about.html">About</a></div></nav>
 <header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Browser-only planning tool</p>
 <h1>Graduate and professional application planner.</h1>
-<p class="lead">Organize schools, applications, tasks and deadlines in one editable workspace. Nothing is prefilled with school data or current deadlines.</p>
+<p class="lead">Prepare your applicant profile, explore personalized workbooks and advisory services, and organize schools, applications, tasks and deadlines. Nothing is prefilled with school data or current deadlines.</p>
+<a class="btn" href="#planning-products">Explore products and services</a>
+<a class="btn" href="#applicant-profile">Prepare applicant profile</a>
 <a class="btn" href="#planner">Start planning</a>
 <a class="btn ghost" href="college-guidance.html">Planning guidance</a></div></header>
+<section id="planning-products"><div class="wrap">
+<h2>Graduate and professional school planning products and services</h2>
+<p>For prospective law, graduate and professional school applicants, their families, counselors, institutions and sponsors.</p>
+<div class="grid">
+<div class="card dg"><b>Independent planning workbook</b>Organize your academic profile, school research, application requirements, deadlines and funding options.</div>
+<div class="card dg"><b>Personalized research workbook</b>Request an individually prepared strategy, with school and scholarship research, evidence planning and a roadmap reflecting your goals.</div>
+<div class="card dg"><b>Individual advisory service</b>Discuss application strategy and professional direction. The scope and time commitment are agreed individually.</div>
+<div class="card dg"><b>Counselor and institutional access</b>Explore purchase or sponsorship for one applicant or multiple students, with separate consent for access to applicant information.</div>
+</div>
+<p><a class="btn" href="applicant-strategy-example.xlsx" download>View sample Excel workbook</a></p>
+<p class="small">The sample uses fictional information to illustrate the format. It does not contain researched admissions data or represent a completed advisory engagement.</p>
+<h3>Individual quotations and educational accessibility</h3>
+<p>Products and services are quoted according to the scope, professional time and individual circumstances. Independent or self-supporting applicants and families may inquire about educational access arrangements. Sponsors and institutions may request separate quotations. Please do not send financial records, academic records or personal documents through a general inquiry.</p>
+<p>To discuss a purchase or service, use the existing adult inquiry route. No order, payment or secure profile submission is available through this page.</p>
+<a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Graduate%20and%20professional%20planning%20product%20or%20service%20inquiry">Request an individual quotation</a>
+<p class="small">This link opens your email program. You review and send the message yourself. A purchaser does not automatically receive access to a student's profile.</p>
+</div></section>
+<section id="applicant-profile"><div class="wrap">
+<h2>Personalized graduate and professional school planning</h2>
+<p>Build a profile for law school, graduate study or another professional program. Use it to prepare a tailored research and application strategy with DIGIVATIONS.</p>
+<p class="note">This preparation tool runs in your browser tab only. Nothing is uploaded or sent to DIGIVATIONS. Do not enter names, contact details, identity documents, transcripts or other sensitive records. Export before leaving. Secure submission and online purchases are not yet enabled.</p>
+<fieldset class="planner-fieldset"><legend>Applicant profile</legend>
+<div class="planner-form-grid" id="profile-fields"></div>
+<div class="planner-tools">
+<button type="button" class="btn" id="profile-template">Download blank Excel-compatible template</button>
+<button type="button" class="btn" id="profile-export">Export completed profile (CSV)</button>
+<button type="button" class="btn" id="profile-json">Export profile backup (JSON)</button>
+<button type="button" class="btn" id="profile-strategy">Build strategy starter (CSV)</button>
+<button type="button" class="btn ghost planner-ghost" id="profile-clear">Clear profile</button>
+</div>
+<div class="f"><label for="profile-file">Import your completed CSV template or JSON profile backup locally</label><input type="file" id="profile-file" accept=".csv,.json,text/csv,application/json"></div>
+<p class="small" role="status" aria-live="polite" id="profile-status"></p>
+</fieldset>
+<h3>Personalized advisory service</h3>
+<p>The completed profile can support a school comparison workbook, verified deadlines, funding options, evidence and writing plans, and an individual application roadmap. The downloadable strategy starter reflects your inputs but does not research institutions or predict admission. To discuss a confidential advisory engagement, use the existing adult inquiry route without attaching private records. A secure consent-based submission channel must be established before sending profiles.</p>
+<noscript><p>Enable JavaScript to use the local profile and export tools.</p></noscript>
+</div></section>
 <section id="planner"><div class="wrap">
 <h2>Your application plan</h2>
 <p class="note">Your entries stay in this browser tab and are not saved to a server or browser storage. Closing or reloading this page erases your plan unless you export a JSON backup first. You can import the backup later. You can organize up to 250 applications and 200 tasks per application. Do not enter sensitive personal information. Verify every requirement and deadline directly with each program; dates are not automatically checked or guaranteed to be current.</p>
@@ -62,6 +101,6 @@
 <p>DIGIVATIONS is a NASA award-winning 501(c)(3) education nonprofit. We correspond about youth programmes only with parents, guardians, educators and organisations, never directly with students.</p>
 <p>Copyright © 2026 DIGIVATIONS XGENS COMMUNITIES. DIGIVATIONS is a trademark of Steven Lee Berman. All rights reserved.</p>
 </div></footer>
-<script src="application-planner.js" defer></script>
+<script src="application-planner.js" defer></script><script src="applicant-profile.js" defer></script>
 </body>
 </html>

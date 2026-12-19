@@ -1,0 +1,11 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const m=require("../applicant-profile.js");
+const fixture=m.normalize({institution:"Example University",degree:"BA, Sociology",gpa:"3.4 / 4.0 estimated",testType:"LSAT",testStatus:"diagnostic",testScore:"practice only",target:"JD, fall term",goals:"Public service",interests:"Policy\nResearch",funding:"Scholarship research",schools:'Example, "College"'});
+test("CSV round trip including commas, quotes, multiline",()=>assert.deepEqual(m.importProfile(m.csv(m.profileRows(fixture)),"profile.csv"),fixture));
+test("JSON backup round trip",()=>assert.deepEqual(m.importProfile(JSON.stringify({schema:"digivations-applicant-profile-v1",profile:fixture}),"profile.json"),fixture));
+test("wrong schema and extra keys rejected",()=>{assert.throws(()=>m.importProfile('{"schemaVersion":1,"applications":[]}',"wrong.json"));assert.throws(()=>m.normalize({password:"not a field"}));});
+test("duplicates and malformed CSV rejected",()=>{let rows=m.profileRows(fixture);rows[2][0]=rows[1][0];assert.throws(()=>m.importProfile(m.csv(rows),"profile.csv"));assert.throws(()=>m.importProfile('"unclosed',"profile.csv"));});
+test("spreadsheet formula escaping",()=>{const dangerous=["=1+1"," +1","-10","@A1","\t=4","\n=5"];for(const val of dangerous)assert.ok(m.csv([[val]]).startsWith('\uFEFF"\''));});
+test("strategy uses supplied data and distinguishes test status",()=>{let rows=m.strategyRows(fixture);assert.equal(rows.length,10);assert.ok(rows[2][1].includes("diagnostic"));assert.ok(rows[3][1].includes("Public service"));assert.ok(rows[7][1].includes("Scholarship"));assert.ok(rows.slice(1).every(r=>r[3]===""&&r[4]===""));});
+test("required fields, size and type validation",()=>{assert.throws(()=>m.strategyRows(m.normalize({})));assert.throws(()=>m.normalize({goals:"x".repeat(2001)}));assert.throws(()=>m.normalize({gpa:3.4}));assert.throws(()=>m.importProfile("data","file.xlsx"));});

@@ -112,8 +112,8 @@ f'''<header class="hero"><div class="wrap">
 <h2>DIGIVATIONS COMMUNITIES</h2>
 <p>College and graduate-school planning, professional development, institutional innovation consulting, and academic and creative collaboration.</p>
 <div class="grid">
-<div class="card dg"><b>College and applicant guidance</b>Plan a next step in college, graduate school or a professional programme.<a class="more" href="college-guidance.html">Explore education planning →</a></div>
-<div class="card dg"><b>Application planning tool</b>Organise schools, tasks and verified deadlines in your browser.<a class="more" href="graduate-planner.html">Open the planner →</a></div>
+<div class="card dg"><b>College and applicant guidance</b>Plan a next step in college, graduate school or a professional programme.<a class="more" href="college-guidance.html">Explore education planning →</a><a class="more" href="college-guidance.html#education-pathways">Middle school, high school, homeschool, Model UN and trades →</a></div>
+<div class="card dg"><b>Application planning tool</b>Organise schools, tasks and verified deadlines in your browser.<a class="more" href="graduate-planner.html">Open the planner →</a><a class="more" href="graduate-planner.html#planning-products">Explore personalized planning products →</a></div>
 <div class="card dg"><b>Professional development</b>Explore transitions and opportunities across a working life.<a class="more" href="career-development.html">Explore career development →</a></div>
 <div class="card dg"><b>Institutional consulting</b>Connect research and multidisciplinary talent to new possibilities.<a class="more" href="innovation-consulting.html">Explore innovation consulting →</a></div>
 <div class="card dg"><b>Academic and creative production</b>Discuss creative work, music composition and production.<a class="more" href="creative-production.html">Explore creative services →</a></div>
@@ -278,8 +278,8 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <p>DIGIVATIONS was founded in 1998. Communities brings together scientific, technical, artistic, humanistic and embodied ways of thinking to support discovery and create new possibilities.</p>
 <h2 id="services">What Communities offers</h2>
 <div class="grid">
-<div class="card dg"><b>College and graduate/professional planning</b>Planning support for college students and graduate or professional school applicants.<a class="more" href="college-guidance.html">College and applicant guidance →</a></div>
-<div class="card dg"><b>Graduate and professional application planner</b>A private, browser-only workspace for organizing schools, applications, tasks and deadlines.<a class="more" href="graduate-planner.html">Open the application planner →</a></div>
+<div class="card dg"><b>College and graduate/professional planning</b>Planning support for college students and graduate or professional school applicants.<a class="more" href="college-guidance.html">College and applicant guidance →</a><a class="more" href="college-guidance.html#education-pathways">Explore all education pathways →</a></div>
+<div class="card dg"><b>Graduate and professional application planner</b>A private, browser-only workspace for organizing schools, applications, tasks and deadlines.<a class="more" href="graduate-planner.html">Open the application planner →</a><a class="more" href="graduate-planner.html#planning-products">Explore personalized workbooks and advisory services →</a></div>
 <div class="card dg"><b>Career development</b>For early-career and established professionals exploring a next step, new field or meaningful project.<a class="more" href="career-development.html">Explore career development →</a></div>
 <div class="card dg"><b>Institutional innovation consulting</b>Collaboratory and pipeline development from research and ideas toward ventures, products and processes.<a class="more" href="innovation-consulting.html">Explore innovation consulting →</a></div>
 <div class="card dg"><b>Academic and creative production</b>Inquiries about academic collaboration, creative work, music composition and production.<a class="more" href="creative-production.html">Explore creative services →</a></div>
@@ -321,6 +321,7 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 page("college-guidance.html","College and graduate school planning · DIGIVATIONS COMMUNITIES","Planning conversations for college students and graduate or professional school applicants, with an editable browser-only application planner.",
 f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · DIGIVATIONS founded 1998</p>
 <h1>Make a thoughtful next move in education.</h1>
+<a class="btn" href="#education-pathways">Explore education pathways</a>
 <p class="lead">College students and graduate or professional school applicants can bring questions, interests and next steps into a multidisciplinary planning conversation.</p>
 <a class="btn" href="graduate-planner.html">Open the application planner</a>
 <a class="btn ghost" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=College%20and%20applicant%20planning%20inquiry">Request an adult conversation</a></div></header>
@@ -336,7 +337,42 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <p>STEM + ARTS + HUMANITIES + KINESTHETICS are equally valued. A useful plan can include research, practice, creativity, communication, wellbeing and the realities of time and resources.</p>
 <p class="note">The planner contains no school recommendations, admissions statistics, automatic deadline updates or admissions guarantees. Verify requirements and dates with each school. Do not enter sensitive personal information.</p>
 <p class="small">The inquiry link opens your email program; nothing is delivered unless you review and send it. Adults may contact us directly. For anyone under 18, a parent or guardian must make contact.</p>
-</div></section>''')
+</div></section>
+<section id="education-pathways"><div class="wrap">
+<h2>Education pathways and personalized planning</h2>
+<p>Explore an individual educational trajectory from middle school through college, vocational training and professional study. Families, adult learners, counselors and institutions may request independent workbooks or personalized advisory services.</p>
+<div class="grid">
+<div class="card dg"><b>College advising</b>College and major exploration, application strategy, academic preparation, financial-aid research and decision planning.</div>
+<div class="card dg"><b>Homeschool services</b>Individualized curriculum planning, interdisciplinary projects, learning portfolios, progress review and transitions to school or higher education.</div>
+<div class="card dg"><b>Model UN and XGENS preparation</b>Country and issue research, position papers, speeches, debate, diplomacy, negotiation and resolution writing.</div>
+<div class="card dg"><b>Middle school trajectory</b>Explore interests, academic and creative foundations, enrichment and school environments ahead of high school.</div>
+<div class="card dg"><b>High school trajectory</b>Compare public, private, independent and homeschool education, course pathways, extracurricular activities, college preparation and career options.</div>
+<div class="card dg"><b>Trades and career-technical education</b>Explore vocational programs, skilled trades, apprenticeships, technical certificates and community-college paths without treating a four-year degree as the only option.</div>
+</div>
+<h3 id="student-profile">Start with the whole student</h3>
+<p>Tell us about the learner’s interests, strengths, experiences and aspirations. Complete this profile once to use it with any of the six planning pathways. Every field is optional; use general descriptions, not identifying information.</p>
+<p class="note">For adults, parents, guardians and counselors working with students. Keep names, contact details, financial records, transcripts, and private information out of this worksheet. Your profile stays in this browser tab and disappears on reload or closing; export it first. No information is sent to DIGIVATIONS.</p>
+<fieldset class="planner-fieldset"><legend>Student interests, strengths and experiences</legend>
+<div class="planner-form-grid" id="education-profile-fields"></div>
+<div class="planner-tools"><button type="button" class="btn" id="education-profile-export">Export student profile</button><button type="button" class="btn ghost planner-ghost" id="education-profile-clear">Clear student profile</button></div>
+<p class="small" id="education-profile-status" role="status" aria-live="polite"></p>
+</fieldset>
+<h3>Start a pathway worksheet</h3>
+<p class="note">For adults, parents, guardians and counselors working with students. Use general planning notes only: do not enter names, contact information, transcripts, financial records or other sensitive information. Your worksheet stays in this tab; export it before closing or reloading. Nothing is uploaded. Actual program, admissions and regulatory requirements must be verified with the relevant institutions or authorities.</p>
+<fieldset class="planner-fieldset"><legend>Choose a planning pathway</legend>
+<div class="f"><label for="pathway-choice">Pathway</label><select id="pathway-choice"><option value="college">College advising</option><option value="homeschool">Homeschool services</option><option value="modelun">Model UN and XGENS preparation</option><option value="middle">Middle school trajectory</option><option value="high">High school trajectory</option><option value="trades">Trades and career-technical pathways</option></select></div>
+<div id="pathway-rows"></div>
+<div class="planner-tools"><button class="btn" type="button" id="pathway-export">Export profile and Excel-compatible worksheet</button><button class="btn ghost planner-ghost" type="button" id="pathway-clear">Clear current worksheet</button></div>
+<p class="small" id="pathway-status" role="status" aria-live="polite"></p>
+</fieldset>
+<noscript><p>Enable JavaScript to use the private, browser-only worksheet.</p></noscript>
+<h3>Personalized services and institutional access</h3>
+<p>Request research, customized workbooks, mentoring or individual advisory sessions. Schools, homeschool groups and counselors may inquire about individual or group services. Quotations reflect the requested work and individual circumstances; educational access arrangements may be considered privately. No checkout, secure document submission or automatic admission recommendations are enabled.</p>
+<a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Education%20pathway%20planning%20inquiry">Request an individual quotation</a>
+<p class="small">An adult must review and send the inquiry. For students under 18, a parent or guardian must make contact. Do not attach private student records to the inquiry.</p>
+<p><a href="graduate-planner.html#planning-products">Explore graduate and professional school products</a> · <a href="xgens.html">Explore XGENS</a> · <a href="schools.html">For schools and families</a></p>
+</div></section>
+''',script='<script src="education-pathways.js" defer></script>')
 
 page("career-development.html","Career development · DIGIVATIONS COMMUNITIES","Multidisciplinary career and workforce-development conversations for early-career and established professionals.",
 f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Workforce development</p>
@@ -391,13 +427,52 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <p class="small">The link opens your email program. No message is sent until you review and send it. Adults may inquire for themselves; parents and guardians make contact for anyone under 18.</p>
 </div></section>''')
 
-planner_script = '<script src="application-planner.js" defer></script>'
+planner_script = '<script src="application-planner.js" defer></script><script src="applicant-profile.js" defer></script>'
 page("graduate-planner.html","Graduate and professional application planner · DIGIVATIONS COMMUNITIES","A free, browser-only planning workspace for organizing graduate and professional school applications, tasks and user-entered deadlines.",
 '''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Browser-only planning tool</p>
 <h1>Graduate and professional application planner.</h1>
-<p class="lead">Organize schools, applications, tasks and deadlines in one editable workspace. Nothing is prefilled with school data or current deadlines.</p>
+<p class="lead">Prepare your applicant profile, explore personalized workbooks and advisory services, and organize schools, applications, tasks and deadlines. Nothing is prefilled with school data or current deadlines.</p>
+<a class="btn" href="#planning-products">Explore products and services</a>
+<a class="btn" href="#applicant-profile">Prepare applicant profile</a>
 <a class="btn" href="#planner">Start planning</a>
 <a class="btn ghost" href="college-guidance.html">Planning guidance</a></div></header>
+<section id="planning-products"><div class="wrap">
+<h2>Graduate and professional school planning products and services</h2>
+<p>For prospective law, graduate and professional school applicants, their families, counselors, institutions and sponsors.</p>
+<div class="grid">
+<div class="card dg"><b>Independent planning workbook</b>Organize your academic profile, school research, application requirements, deadlines and funding options.</div>
+<div class="card dg"><b>Personalized research workbook</b>Request an individually prepared strategy, with school and scholarship research, evidence planning and a roadmap reflecting your goals.</div>
+<div class="card dg"><b>Individual advisory service</b>Discuss application strategy and professional direction. The scope and time commitment are agreed individually.</div>
+<div class="card dg"><b>Counselor and institutional access</b>Explore purchase or sponsorship for one applicant or multiple students, with separate consent for access to applicant information.</div>
+</div>
+<p><a class="btn" href="applicant-strategy-example.xlsx" download>View sample Excel workbook</a></p>
+<p class="small">The sample uses fictional information to illustrate the format. It does not contain researched admissions data or represent a completed advisory engagement.</p>
+<h3>Individual quotations and educational accessibility</h3>
+<p>Products and services are quoted according to the scope, professional time and individual circumstances. Independent or self-supporting applicants and families may inquire about educational access arrangements. Sponsors and institutions may request separate quotations. Please do not send financial records, academic records or personal documents through a general inquiry.</p>
+<p>To discuss a purchase or service, use the existing adult inquiry route. No order, payment or secure profile submission is available through this page.</p>
+<a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Graduate%20and%20professional%20planning%20product%20or%20service%20inquiry">Request an individual quotation</a>
+<p class="small">This link opens your email program. You review and send the message yourself. A purchaser does not automatically receive access to a student's profile.</p>
+</div></section>
+<section id="applicant-profile"><div class="wrap">
+<h2>Personalized graduate and professional school planning</h2>
+<p>Build a profile for law school, graduate study or another professional program. Use it to prepare a tailored research and application strategy with DIGIVATIONS.</p>
+<p class="note">This preparation tool runs in your browser tab only. Nothing is uploaded or sent to DIGIVATIONS. Do not enter names, contact details, identity documents, transcripts or other sensitive records. Export before leaving. Secure submission and online purchases are not yet enabled.</p>
+<fieldset class="planner-fieldset"><legend>Applicant profile</legend>
+<div class="planner-form-grid" id="profile-fields"></div>
+<div class="planner-tools">
+<button type="button" class="btn" id="profile-template">Download blank Excel-compatible template</button>
+<button type="button" class="btn" id="profile-export">Export completed profile (CSV)</button>
+<button type="button" class="btn" id="profile-json">Export profile backup (JSON)</button>
+<button type="button" class="btn" id="profile-strategy">Build strategy starter (CSV)</button>
+<button type="button" class="btn ghost planner-ghost" id="profile-clear">Clear profile</button>
+</div>
+<div class="f"><label for="profile-file">Import your completed CSV template or JSON profile backup locally</label><input type="file" id="profile-file" accept=".csv,.json,text/csv,application/json"></div>
+<p class="small" role="status" aria-live="polite" id="profile-status"></p>
+</fieldset>
+<h3>Personalized advisory service</h3>
+<p>The completed profile can support a school comparison workbook, verified deadlines, funding options, evidence and writing plans, and an individual application roadmap. The downloadable strategy starter reflects your inputs but does not research institutions or predict admission. To discuss a confidential advisory engagement, use the existing adult inquiry route without attaching private records. A secure consent-based submission channel must be established before sending profiles.</p>
+<noscript><p>Enable JavaScript to use the local profile and export tools.</p></noscript>
+</div></section>
 <section id="planner"><div class="wrap">
 <h2>Your application plan</h2>
 <p class="note">Your entries stay in this browser tab and are not saved to a server or browser storage. Closing or reloading this page erases your plan unless you export a JSON backup first. You can import the backup later. You can organize up to 250 applications and 200 tasks per application. Do not enter sensitive personal information. Verify every requirement and deadline directly with each program; dates are not automatically checked or guaranteed to be current.</p>
