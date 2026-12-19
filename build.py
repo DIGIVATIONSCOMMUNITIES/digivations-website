@@ -1,5 +1,12 @@
 import os
 from pathlib import Path
+import importlib.util
+_media_spec = importlib.util.spec_from_file_location("digi_media_giving", Path(__file__).resolve().with_name("media_giving.py"))
+_media_module = importlib.util.module_from_spec(_media_spec)
+_media_spec.loader.exec_module(_media_module)
+page_specs = _media_module.page_specs
+STEVEN_SITE = _media_module.STEVEN_SITE
+SOUNDQUEST_SITE = _media_module.SOUNDQUEST_SITE
 
 REQUESTED_PAGES = {
     item.strip() for item in os.environ.get("DIGI_BUILD_ONLY", "").split(",") if item.strip()
@@ -8,6 +15,7 @@ BASE_URL = "https://digivationsacademies.org"
 CANONICAL_PAGES = {
     "index.html", "communities.html", "college-guidance.html", "graduate-planner.html",
     "career-development.html", "innovation-consulting.html", "creative-production.html",
+    "media-center.html", "giving-center.html",
 }
 # Preserve the original independent HTML pages. Only the previously approved
 # public-service generated outputs may be rebuilt in this review candidate.
@@ -19,9 +27,9 @@ NORMAL_OUTPUTS = frozenset(CANONICAL_PAGES | {"sitemap.xml", "robots.txt"})
 if REQUESTED_PAGES - NORMAL_OUTPUTS:
     raise ValueError("Unknown or protected build output; original pages are not generated")
 BUILD_ONLY = REQUESTED_PAGES or NORMAL_OUTPUTS
-# Phase 1: reject preview modes; draft media and giving routes are not shipped.
+# Preserve the previous preview-mode rejection; review routes are explicit static outputs.
 if os.environ.get("DIGI_REVIEW_MEDIA_NAV"):
-    raise ValueError("Phase 1 does not generate draft preview routes")
+    raise ValueError("Unsupported legacy preview mode")
 SITE_LINKS = '<p class="sites">Our other websites: <a href="https://digivationsxgens.org" target="_blank" rel="noopener">DIGIVATIONSXGENS.org</a> · <a href="https://digivationscommunities.org" target="_blank" rel="noopener">DIGIVATIONSCOMMUNITIES.org</a> · <a href="https://digivationsacademiesandcamps.org" target="_blank" rel="noopener">DIGIVATIONSACADEMIESANDCAMPS.org</a></p>'
 
 NAV=[("index.html","Home"),("discovery/","Why DIGIVATIONS?"),("institute.html","Institute"),("academies-and-camps.html","Academies & camps"),("xgens.html","XGENS"),("communities.html","Communities"),("playing-field.html","Playing Field of Life"),("schools.html","For schools"),("about.html","About")]
@@ -84,6 +92,8 @@ f'''<header class="hero"><div class="wrap">
 <a class="btn ghost" href="creative-production.html#professional-pathways">Music &amp; Creative Pathways</a>
 <a class="btn ghost" href="innovation-consulting.html">Institutional Consulting</a>
 <a class="btn ghost" href="innovation-consulting.html#talent-needs">Organizational Talent &amp; Recruitment</a>
+<a class="btn ghost" href="media-center.html">Media &amp; Knowledge</a>
+<a class="btn ghost" href="giving-center.html">Giving Center</a>
 </div>
 </div></header>
 {SUMMER_BLOCK}
@@ -133,6 +143,9 @@ f'''<header class="hero"><div class="wrap">
 <div class="card dg"><b>Music &amp; Creative Pathways</b>Composition, performance, music, theatre, film, television, casting, talent development, arts education, creative portfolios and project management.<a class="more" href="creative-production.html#professional-pathways">Explore creative pathways →</a></div>
 </div>
 <p><a class="btn" href="communities.html">Explore DIGIVATIONS COMMUNITIES</a></p>
+<h2>Media &amp; Knowledge</h2>
+<p>Explore the planned DIGIVATIONS organizational publication, podcast, books and educational resources.</p>
+<p><a href="media-center.html">Media &amp; Knowledge Center</a> · <a href="giving-center.html">Giving Center</a> · <a href="{STEVEN_SITE}">StevenLeeBerman.org</a> · <a href="{SOUNDQUEST_SITE}">Anne’s SoundQuest Studio</a></p>
 </div></section>''')
 
 # INSTITUTE
@@ -303,6 +316,7 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <div class="card dg"><b>Professional &amp; Innovation Pathways</b>For high school through university and professional school, emerging through senior professionals: career strategy, athletics, vocations, technology, invention, entrepreneurship, leadership and project management.<a class="more" href="career-development.html#professional-pathways">Explore professional pathways →</a></div>
 <div class="card dg"><b>Music &amp; Creative Pathways</b>Composition, performance, music, theatre, film, television, casting, talent development, arts education, creative portfolios and project management.<a class="more" href="creative-production.html#professional-pathways">Explore creative pathways →</a></div>
 </div>
+<p><a href="media-center.html">Media &amp; Knowledge Center</a> · <a href="giving-center.html">Giving Center</a></p>
 <h3>Who we serve</h3>
 <p>Students (and their parents) in high school, college and university, graduate and professional schools; faculty; and early-career and established professionals.</p>
 <p>We also serve institutions and organisations, including applicants to graduate and professional schools. Adults inquire for themselves. Parents or guardians make contact on behalf of young people under 18.</p>
@@ -413,6 +427,7 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <section id="professional-pathways"><div class="wrap">
 <h2>Professional &amp; Innovation Pathways</h2>
 <p>Explore career development, entrepreneurship, engineering, invention and intellectual property strategy, business development, institutional consulting and leadership. Inquiries may be considered by Dr. Steven Lee Berman according to scope and availability.</p>
+<p><a href="{STEVEN_SITE}">Visit StevenLeeBerman.org — independent author and professional platform</a></p>
 <div class="grid">
 <div class="card dg"><b>High school, university and professional school students</b>Explore training, portfolios, internships, athletics, vocations and educational next steps.</div>
 <div class="card dg"><b>Early-career professionals</b>Build an opportunity strategy, experience, skills and professional networks.</div>
@@ -480,6 +495,7 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Academic%20and%20creative%20services%20inquiry">Discuss an adult inquiry</a></div></header>
 <section><div class="wrap">
 <h2>Possible collaboration areas</h2>
+<p><a href="{SOUNDQUEST_SITE}">Visit Anne Deane Berman’s SoundQuest Studio</a></p>
 <div class="grid">
 <div class="card dg"><b>Academic collaboration</b>Explore interdisciplinary research, educational ideas and ways of sharing knowledge.</div>
 <div class="card dg"><b>Music composition</b>Discuss original composition and creative collaboration, informed by the work of composer and educator Anne Deane Berman.</div>
@@ -600,12 +616,17 @@ page("graduate-planner.html","Graduate and professional application planner · D
 <p class="small">Adults may <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Graduate%20and%20professional%20planning%20inquiry">contact DIGIVATIONS</a> by email. The link opens your email program; you must review and send the message yourself. For anyone under 18, a parent or guardian must make contact.</p>
 </div></section>''',script=planner_script)
 
+# Additive media and giving pages use the existing public page renderer.
+for spec in page_specs():
+    page(*spec)
+
 if "sitemap.xml" in BUILD_ONLY:
     sitemap_pages = (
         "index.html", "discovery/", "institute.html", "academies-and-camps.html",
         "xgens.html", "communities.html", "college-guidance.html", "graduate-planner.html",
         "career-development.html", "innovation-consulting.html", "creative-production.html",
         "playing-field.html", "schools.html", "about.html",
+        "media-center.html", "giving-center.html",
     )
     entries = "\n".join(
         f"  <url><loc>{BASE_URL + ('/' if path == 'index.html' else '/' + path)}</loc></url>"
