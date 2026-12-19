@@ -1,0 +1,106 @@
+name: Whole student isolated browser verification
+on:
+  push:
+    branches: [verify/whole-student-pathways-20261219]
+    paths: ['.github/workflows/whole-student-browser-verification.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website' && github.event.before == 'be4b9b88697ccb374895827ebf64a4d1ca3e87d5'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - name: Confirm release candidate parent and test-only commit
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin https://github.com/DIGIVATIONSCOMMUNITIES/digivations-website.git
+          git fetch --quiet --depth=2 origin "$EXPECTED_HEAD"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git rev-parse HEAD^)" = 'be4b9b88697ccb374895827ebf64a4d1ca3e87d5'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/whole-student-browser-verification.yml'
+      - name: Public regression tests and JavaScript syntax
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+          node --test tests/test_applicant_profile.cjs tests/test_education_pathways.cjs
+          node --check education-pathways.js
+          node --check applicant-profile.js
+      - name: Install isolated browser testing tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/digi-browser"
+          "$RUNNER_TEMP/digi-browser/bin/pip" install --disable-pip-version-check playwright==1.51.0
+          "$RUNNER_TEMP/digi-browser/bin/python" -m playwright install chromium
+      - name: Browser test with synthetic data and blocked external requests
+        run: |
+          "$RUNNER_TEMP/digi-browser/bin/python" - <<'PY'
+          import threading, tempfile
+          from pathlib import Path
+          from shutil import copyfile
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from functools import partial
+          from playwright.sync_api import sync_playwright, expect
+          files = ['college-guidance.html','graduate-planner.html','site.css','application-planner.js',
+                   'applicant-profile.js','education-pathways.js','applicant-strategy-example.xlsx']
+          with tempfile.TemporaryDirectory() as temp:
+              for name in files:
+                  copyfile(name, Path(temp)/name)
+              server=ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler,directory=temp))
+              threading.Thread(target=server.serve_forever,daemon=True).start()
+              base=f'http://127.0.0.1:{server.server_port}/'
+              try:
+                  with sync_playwright() as p:
+                      browser=p.chromium.launch()
+                      for width in (1280,390):
+                          context=browser.new_context(viewport={'width':width,'height':844},accept_downloads=True,service_workers='block')
+                          page=context.new_page()
+                          errors=[]; external=[]
+                          page.on('pageerror', lambda err: errors.append(str(err)))
+                          def route_request(route):
+                              if route.request.method=='GET' and route.request.url.startswith(base):
+                                  route.continue_()
+                              else:
+                                  external.append(route.request.method)
+                                  route.abort()
+                          page.route('**/*', route_request)
+                          page.goto(base+'college-guidance.html')
+                          page.locator('#education-profile-interests').fill('Synthetic environmental design')
+                          page.locator('#education-profile-creative').fill('Synthetic music composition')
+                          page.locator('#pathway-choice').select_option('trades')
+                          page.locator('#pathway-0-0').fill('Synthetic apprenticeship')
+                          page.locator('#pathway-choice').select_option('college')
+                          page.locator('#pathway-choice').select_option('trades')
+                          expect(page.locator('#pathway-0-0')).to_have_value('Synthetic apprenticeship')
+                          expect(page.locator('#education-profile-creative')).to_have_value('Synthetic music composition')
+                          with page.expect_download() as d:
+                              page.locator('#pathway-export').click()
+                          data=Path(d.value.path()).read_text(encoding='utf-8-sig')
+                          assert all(t in data for t in ('Synthetic environmental design','Synthetic music composition','Synthetic apprenticeship'))
+                          assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+                          page.goto(base+'graduate-planner.html')
+                          page.locator('#profile-institution').fill('Synthetic University')
+                          page.locator('#profile-target').fill('Synthetic JD')
+                          page.locator('#profile-goals').fill('Synthetic public service')
+                          with page.expect_download() as d:
+                              page.locator('#profile-export').click()
+                          data=Path(d.value.path()).read_text(encoding='utf-8-sig')
+                          assert 'Synthetic University' in data
+                          page.locator('#profile-institution').fill('changed')
+                          page.locator('#profile-file').set_input_files({'name':'profile.csv','mimeType':'text/csv','buffer':data.encode('utf-8')})
+                          expect(page.locator('#profile-institution')).to_have_value('Synthetic University')
+                          page.locator('#school-name').fill('Synthetic school')
+                          page.locator('#program-name').fill('Synthetic program')
+                          page.locator('#save-application').click()
+                          expect(page.locator('#application-list')).to_contain_text('Synthetic school')
+                          assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+                          assert not errors,errors
+                          assert not external,external
+                          context.close()
+                          print(f'Browser worksheet, export/import and original planner passed at {width}px')
+                      browser.close()
+              finally:
+                  server.shutdown()
+          PY
