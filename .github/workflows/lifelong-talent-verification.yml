@@ -1,0 +1,114 @@
+name: Lifelong talent and XGENS link verification
+on:
+  push:
+    branches: [verify/lifelong-talent-xgens-20261219]
+    paths: ['.github/workflows/lifelong-talent-verification.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website' && github.event.before == 'bafcca944b4dbe3715d3fc52a5e000a69a4bb57e'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - name: Verify exact review head and file hashes
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin https://github.com/DIGIVATIONSCOMMUNITIES/digivations-website.git
+          git fetch --quiet --depth=5 origin "$EXPECTED_HEAD"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git rev-parse HEAD^)" = 'bafcca944b4dbe3715d3fc52a5e000a69a4bb57e'
+          test "$(git rev-parse HEAD^^)" = 'efa3337e0e3c96e0dbbf6a192fcf662cdda1b8cd'
+          test "$(git rev-parse HEAD^^^^)" = '7bb21d6185c041d76f54257cf40e758974d80c64'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/lifelong-talent-verification.yml'
+          python3 - <<'PYTEST'
+          import hashlib, subprocess
+          from pathlib import Path
+          base='7bb21d6185c041d76f54257cf40e758974d80c64'
+          previous='efa3337e0e3c96e0dbbf6a192fcf662cdda1b8cd'
+          candidate='bafcca944b4dbe3715d3fc52a5e000a69a4bb57e'
+          names='about.html academies-and-camps.html build.py career-development.html college-guidance.html communities.html creative-production.html graduate-planner.html index.html innovation-consulting.html institute.html playing-field.html professional-pathways.js schools.html tests/test_professional_pathways.cjs xgens.html'.split()
+          assert set(subprocess.check_output(['git','diff','--name-only',base,candidate],text=True).splitlines())==set(names)
+          h=hashlib.sha256()
+          for n in sorted(names): h.update(n.encode()+bytes([0])+hashlib.sha256(Path(n).read_bytes()).digest())
+          assert h.hexdigest()=='5f3170ff12c3bf4edccbe3cb721e4aa01afed4e6b758153d9505af2ac899b52a',h.hexdigest()
+          link_paths={n for n in names if n.endswith('.html') or n=='build.py'}
+          assert set(subprocess.check_output(['git','diff','--name-only',previous,candidate],text=True).splitlines())==link_paths
+          old_footer=b'<a href="https://xgens.org" target="_blank" rel="noopener">XGENS.org</a> '+bytes([194,183])+b' '
+          old_cta=b'<a class="btn ghost" href="https://xgens.org" target="_blank" rel="noopener">Visit XGENS.org</a>'
+          new_cta=b'<a class="btn ghost" href="https://digivationsxgens.org" target="_blank" rel="noopener">Visit DIGIVATIONSXGENS.org</a>'
+          for n in link_paths:
+              before=subprocess.check_output(['git','show',previous+':'+n])
+              assert before.replace(old_footer,b'').replace(old_cta,new_cta)==Path(n).read_bytes(),n
+              assert b'https://xgens.org' not in Path(n).read_bytes(),n
+          print('Exact candidate, base, link-only transformation and sixteen permitted paths verified.')
+          PYTEST
+      - name: Regression tests and default generation
+        run: |
+          set -eu
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+          node --test tests/*.cjs
+          node --check professional-pathways.js
+          python3 build.py
+          git diff --exit-code HEAD
+      - name: Install isolated browser testing tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/digi-browser"
+          "$RUNNER_TEMP/digi-browser/bin/pip" install --disable-pip-version-check playwright==1.51.0
+          "$RUNNER_TEMP/digi-browser/bin/python" -m playwright install chromium
+      - name: Browser verification with synthetic data
+        run: |
+          "$RUNNER_TEMP/digi-browser/bin/python" - <<'PYTEST'
+          import csv, threading, tempfile
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from functools import partial
+          from shutil import copyfile
+          from playwright.sync_api import sync_playwright
+          files=['index.html','career-development.html','creative-production.html','college-guidance.html','graduate-planner.html','innovation-consulting.html','site.css','professional-pathways.js','summer-2027-approved-960.webp','summer-2027-approved-1920.webp','summer-2027-approved-full.png']
+          with tempfile.TemporaryDirectory() as temp:
+              for f in files: copyfile(f,Path(temp)/f)
+              server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=temp))
+              threading.Thread(target=server.serve_forever,daemon=True).start()
+              base=f'http://127.0.0.1:{server.server_port}/'
+              try:
+                  with sync_playwright() as p:
+                      browser=p.chromium.launch()
+                      for width in (1280,390):
+                          ctx=browser.new_context(viewport={'width':width,'height':900},accept_downloads=True,service_workers='block')
+                          errors=[]; external=[]
+                          def route_request(route):
+                              if route.request.method=='GET' and route.request.url.startswith(base): route.continue_()
+                              else:
+                                  external.append(route.request.url); route.abort()
+                          ctx.route('**/*',route_request)
+                          page=ctx.new_page()
+                          page.on('pageerror',lambda err: errors.append(str(err)))
+                          for name,first,second in [('career-development.html','career','athletics'),('creative-production.html','music','screen'),('innovation-consulting.html','education','industry')]:
+                              page.goto(base+name)
+                              page.locator('#professional-profile-sector' if first=='education' else '#professional-profile-stage').fill('Synthetic student')
+                              page.locator('#professional-row-0-0').fill('First track')
+                              page.locator('#professional-pathway-choice').select_option(second)
+                              page.locator('#professional-row-0-0').fill('Second track')
+                              page.locator('#professional-pathway-choice').select_option(first)
+                              assert page.locator('#professional-row-0-0').input_value()=='First track'
+                              with page.expect_download() as dl: page.locator('#professional-export').click()
+                              with open(dl.value.path(),encoding='utf-8-sig',newline='') as f: data=list(csv.reader(f))
+                              assert len(data)==17 and data[1][2]=='Synthetic student' and data[11][2]=='First track'
+                              assert page.locator('a[href="https://xgens.org"]').count()==0
+                              assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width,name)
+                          page.goto(base+'index.html')
+                          expected=['college-guidance.html#education-pathways','graduate-planner.html#planning-products','career-development.html#professional-pathways','creative-production.html#professional-pathways','innovation-consulting.html','innovation-consulting.html#talent-needs']
+                          for href in expected: assert page.locator('header a[href="'+href+'"]').count()==1,href
+                          assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width,'home')
+                          assert not errors,errors
+                          assert not external,external
+                          ctx.close()
+                          print(f'Lifelong individual and institutional pathways, exports and homepage passed at {width}px')
+                      browser.close()
+              finally: server.shutdown()
+          PYTEST
