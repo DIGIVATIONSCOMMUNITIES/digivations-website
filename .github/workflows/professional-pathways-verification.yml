@@ -1,0 +1,121 @@
+name: Professional pathways isolated verification
+on:
+  push:
+    branches: [verify/professional-creative-pathways-20261219]
+    paths: ['.github/workflows/professional-pathways-verification.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website' && github.event.before == '6d0577890abba0803d2ae2a55ca6982a26e0bef5'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - name: Verify exact review head, base and permitted files
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin https://github.com/DIGIVATIONSCOMMUNITIES/digivations-website.git
+          git fetch --quiet --depth=4 origin "$EXPECTED_HEAD"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git rev-parse HEAD^)" = '6d0577890abba0803d2ae2a55ca6982a26e0bef5'
+          test "$(git rev-parse HEAD^^^)" = '3d8e8da1fd71422afaba7f2649219b37cd7c2cc1'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/professional-pathways-verification.yml'
+          python3 - <<'PYTEST'
+          import hashlib, subprocess
+          from pathlib import Path
+          base='3d8e8da1fd71422afaba7f2649219b37cd7c2cc1'
+          candidate='6d0577890abba0803d2ae2a55ca6982a26e0bef5'
+          expected = '''
+          6b7b06e6716ec91107aef77db2170d68cc6133c1938449febbc75118a238d862  build.py
+          8eb2e38f0239fd71523dca7cda4b6bb23c2b3daab6b4b3ecbbd04ed7d5c5911b  index.html
+          93a0737e7658f59c93e825f890de4d8b379043fc7dd97bc546d2fbb34d54770e  communities.html
+          df03de136fa81b46c530965adc4dc0d1c64e91b1000e73cf1bc0030c4e9e99e7  career-development.html
+          d0e4b96ed3b5b42b0d0109d5184af1af25c1cc58a5bcb06a5d721531ce029f1d  creative-production.html
+          4033f56682dc545b94ae2674b341884d07afd56c7007aeec9f7d7efa9ac4f72f  professional-pathways.js
+          47eedcb0149e150d95b8b057cb2560eaa44ed02579aeb228c3fbe824c3022343  tests/test_professional_pathways.cjs
+          '''.strip().splitlines()
+          old = '''
+          0077e8555a1db843b9916739de1657563e837ab1b7b294d3674d2e94748dd66a  build.py
+          4127177b8c5ae7b9e2f4fe43be9b3423953e6b33e09b5bdc54ff4075d0de97a5  index.html
+          4ed07ca3a83ae4feb1c0f940b562841c5004166087af1dbaed3e2a4f783c279d  communities.html
+          8a4303945daccac3759b900da50d598018611633b3f1e5cfcde5b4b00f5a526d  career-development.html
+          0b83364b70c6a82d9a067dccdf6d27adfca4f0edb62c64e9ac27e929d44775d4  creative-production.html
+          '''.strip().splitlines()
+          expected_names={line.strip().split('  ',1)[1] for line in expected}
+          assert set(subprocess.check_output(['git','diff','--name-only',base,candidate],text=True).splitlines())==expected_names
+          for line in expected:
+              digest,name=line.strip().split('  ',1)
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==digest, name
+          for line in old:
+              digest,name=line.strip().split('  ',1)
+              assert hashlib.sha256(subprocess.check_output(['git','show',base+':'+name])).hexdigest()==digest,name
+          print('Exact seven-file candidate and base hashes verified.')
+          PYTEST
+      - name: Regression tests and default generation
+        run: |
+          set -eu
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+          node --test tests/*.cjs
+          node --check professional-pathways.js
+          python3 build.py
+          git diff --exit-code HEAD
+      - name: Install isolated browser testing tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/digi-browser"
+          "$RUNNER_TEMP/digi-browser/bin/pip" install --disable-pip-version-check playwright==1.51.0
+          "$RUNNER_TEMP/digi-browser/bin/python" -m playwright install chromium
+      - name: Browser verification with synthetic data
+        run: |
+          "$RUNNER_TEMP/digi-browser/bin/python" - <<'PYTEST'
+          import csv, threading, tempfile
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from functools import partial
+          from shutil import copyfile
+          from playwright.sync_api import sync_playwright
+          files=['index.html','career-development.html','creative-production.html','college-guidance.html','graduate-planner.html','innovation-consulting.html','site.css','professional-pathways.js','summer-2027-approved-960.webp','summer-2027-approved-1920.webp','summer-2027-approved-full.png']
+          with tempfile.TemporaryDirectory() as temp:
+              for f in files: copyfile(f,Path(temp)/f)
+              server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=temp))
+              threading.Thread(target=server.serve_forever,daemon=True).start()
+              base=f'http://127.0.0.1:{server.server_port}/'
+              try:
+                  with sync_playwright() as p:
+                      browser=p.chromium.launch()
+                      for width in (1280,390):
+                          ctx=browser.new_context(viewport={'width':width,'height':900},accept_downloads=True,service_workers='block')
+                          errors=[]; external=[]
+                          def route_request(route):
+                              if route.request.method=='GET' and route.request.url.startswith(base): route.continue_()
+                              else:
+                                  external.append(route.request.url); route.abort()
+                          ctx.route('**/*',route_request)
+                          page=ctx.new_page()
+                          page.on('pageerror',lambda err: errors.append(str(err)))
+                          for name,first,second in [('career-development.html','career','innovation'),('creative-production.html','music','production')]:
+                              page.goto(base+name)
+                              page.locator('#professional-profile-stage').fill('Synthetic student')
+                              page.locator('#professional-row-0-0').fill('First track')
+                              page.locator('#professional-pathway-choice').select_option(second)
+                              page.locator('#professional-row-0-0').fill('Second track')
+                              page.locator('#professional-pathway-choice').select_option(first)
+                              assert page.locator('#professional-row-0-0').input_value()=='First track'
+                              with page.expect_download() as dl: page.locator('#professional-export').click()
+                              with open(dl.value.path(),encoding='utf-8-sig',newline='') as f: data=list(csv.reader(f))
+                              assert len(data)==17 and data[1][2]=='Synthetic student' and data[11][2]=='First track'
+                              assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width,name)
+                          page.goto(base+'index.html')
+                          expected=['college-guidance.html#education-pathways','graduate-planner.html#planning-products','career-development.html#professional-pathways','creative-production.html#professional-pathways','innovation-consulting.html']
+                          for href in expected: assert page.locator('header a[href="'+href+'"]').count()==1,href
+                          assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width,'home')
+                          assert not errors,errors
+                          assert not external,external
+                          ctx.close()
+                          print(f'Professional pathways, export and homepage passed at {width}px')
+                      browser.close()
+              finally: server.shutdown()
+          PYTEST
