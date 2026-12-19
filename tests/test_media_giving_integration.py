@@ -1,0 +1,117 @@
+"""Offline tests for the additive static media/giving candidate."""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parents[1]
+NEW = ("media-center.html", "giving-center.html")
+PROTECTED = ("institute.html", "academies-and-camps.html", "xgens.html",
+             "schools.html", "about.html", "playing-field.html", "CNAME")
+STEVEN = "https://stevenleeberman.org/"
+ANNE = "https://www.digivationsacademiesandcamps.org/innovativemusic.html"
+FUNDS = ("Student Scholarship Fund", "Music & Creative Expression Fund",
+         "Arts & Cultural Discovery Fund", "Humanities & Human Understanding Fund",
+         "Science & Technology Innovation Fund", "Global Citizenship & Diplomacy Fund",
+         "Kinesthetics & Experiential Learning Fund", "Architecture of Discovery™ Fund",
+         "Educational Infrastructure Fund")
+
+class Document(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.links, self.ids, self.tags, self.texts = [], [], [], []
+        self.feed(path.read_text(encoding="utf-8"))
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.tags.append(tag)
+        if tag == "a":
+            self.links.append(attrs.get("href", ""))
+        if "id" in attrs:
+            self.ids.append(attrs["id"])
+        if tag == "link" and attrs.get("rel") == "stylesheet":
+            assert attrs["href"] == "site.css"
+    def handle_data(self, data):
+        self.texts.append(data)
+
+class MediaTests(unittest.TestCase):
+    def build(self, directory, selection=None):
+        env = dict(os.environ)
+        env.pop("DIGI_BUILD_ONLY", None)
+        env.pop("DIGI_REVIEW_MEDIA_NAV", None)
+        if selection:
+            env["DIGI_BUILD_ONLY"] = selection
+        return subprocess.run([sys.executable, str(ROOT/"build.py")],
+                              cwd=directory, env=env, capture_output=True, text=True)
+
+    def test_default_generation_preserves_real_protected_outputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            for name in PROTECTED:
+                (out/name).write_bytes((ROOT/name).read_bytes())
+            result = self.build(out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for name in PROTECTED:
+                self.assertEqual((out/name).read_bytes(), (ROOT/name).read_bytes(), name)
+            for name in (*NEW,"index.html","communities.html","career-development.html",
+                         "creative-production.html","sitemap.xml","robots.txt"):
+                self.assertEqual((out/name).read_bytes(), (ROOT/name).read_bytes(), name)
+
+    def test_selective_generation_cannot_write_protected_outputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            self.assertEqual(self.build(out, "media-center.html").returncode, 0)
+            self.assertEqual({p.name for p in out.iterdir()}, {"media-center.html"})
+            self.assertNotEqual(self.build(out, "media-center.html,schools.html").returncode, 0)
+            self.assertEqual({p.name for p in out.iterdir()}, {"media-center.html"})
+
+    def test_platform_crosslinks(self):
+        for name in ("index.html","media-center.html"):
+            links = Document(ROOT/name).links
+            self.assertIn(STEVEN, links)
+            self.assertIn(ANNE, links)
+        self.assertIn(STEVEN, Document(ROOT/"career-development.html").links)
+        self.assertIn(ANNE, Document(ROOT/"creative-production.html").links)
+        for name in ("index.html","communities.html"):
+            for route in NEW:
+                self.assertIn(route, Document(ROOT/name).links)
+
+    def test_new_routes_local_links_and_fail_closed(self):
+        for name in NEW:
+            doc = Document(ROOT/name)
+            self.assertEqual(len(doc.ids), len(set(doc.ids)))
+            for tag in ("form","input","iframe","script","object","embed"):
+                self.assertNotIn(tag,doc.tags)
+            for link in doc.links:
+                parts=urlsplit(link)
+                if parts.scheme:
+                    self.assertIn(parts.scheme, ("https","mailto"))
+                    self.assertNotIn("substack.com", parts.netloc)
+                    continue
+                target=ROOT/unquote(parts.path) if parts.path else ROOT/name
+                self.assertTrue(target.exists(),link)
+                if parts.fragment:
+                    self.assertIn(unquote(parts.fragment),Document(target).ids)
+            for link in doc.links:
+                self.assertNotEqual(urlsplit(link).netloc.lower(), "xgens.org")
+
+    def test_fund_names_and_media_status(self):
+        giving = " ".join(Document(ROOT/NEW[1]).texts)
+        media = " ".join(Document(ROOT/NEW[0]).texts)
+        for name in FUNDS:
+            self.assertEqual(giving.count(name),1)
+        self.assertIn("not yet enabled", giving)
+        self.assertIn("No episodes or subscriptions are available",media)
+        self.assertIn("No payment services are enabled",media)
+        self.assertIn("No unpublished manuscripts",media)
+        self.assertIn("not automatically charitable gifts",media)
+
+    def test_sitemap(self):
+        urls={node.text for node in ElementTree.parse(ROOT/"sitemap.xml").iter()
+              if node.tag.endswith("}loc")}
+        for route in NEW:
+            self.assertIn("https://digivationsacademies.org/"+route,urls)
