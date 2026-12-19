@@ -1,0 +1,161 @@
+name: Phase 1 isolated browser verification
+
+on:
+  push:
+    branches: [feat/communities-public-services]
+    paths: ['.github/workflows/phase1-browser-verification.yml']
+
+permissions: {}
+
+jobs:
+  verify:
+    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website' && github.event.before == '15fef7c11ad7e06fe02d4245046843d9eeab513f'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - name: Fetch public source and confirm one-file verification change
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin https://github.com/DIGIVATIONSCOMMUNITIES/digivations-website.git
+          git fetch --quiet --depth=2 origin "$EXPECTED_HEAD"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git rev-parse HEAD^)" = '15fef7c11ad7e06fe02d4245046843d9eeab513f'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/phase1-browser-verification.yml'
+          printf 'Verified unchanged release candidate with test-only commit: %s\n' "$EXPECTED_HEAD"
+      - name: Existing regression tests
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+          node --check application-planner.js
+      - name: Install isolated Chromium test tooling
+        run: |
+          python3 -m venv "$RUNNER_TEMP/digi-test"
+          "$RUNNER_TEMP/digi-test/bin/pip" install --disable-pip-version-check playwright==1.51.0
+          "$RUNNER_TEMP/digi-test/bin/python" -m playwright install chromium
+      - name: Test planner and existing forms without external submissions
+        run: |
+          "$RUNNER_TEMP/digi-test/bin/python" - <<'PY'
+          import json, threading, tempfile
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from functools import partial
+          from shutil import copyfile
+          from playwright.sync_api import sync_playwright, expect
+
+          with tempfile.TemporaryDirectory() as temp:
+              root = Path(temp)
+              # Copy only public pages/assets needed for this test, not repository data.
+              files = ['index.html', 'academies-and-camps.html', 'graduate-planner.html',
+                       'college-guidance.html', 'career-development.html', 'innovation-consulting.html',
+                       'creative-production.html', 'communities.html', 'schools.html', 'playing-field.html',
+                       'site.css', 'application-planner.js', 'forms.js',
+                       'summer-2027-1920.webp', 'summer-2027-960.webp', 'IMG_5383.png']
+              for name in files:
+                  copyfile(name, root / name)
+              # Substitute only the isolated copy's client form key with an inert fixture.
+              import re
+              form_script = root / 'forms.js'
+              source = form_script.read_text(encoding='utf-8')
+              source, count = re.subn(r'var DIGI_FORM_KEY\s*=\s*"[^"]*";',
+                                      'var DIGI_FORM_KEY = "TEST-ONLY-NOT-A-CREDENTIAL";', source)
+              assert count == 1, 'Form configuration did not match expected structure'
+              assert source.count('https://api.web3forms.com/submit') == 1
+              source = source.replace('https://api.web3forms.com/submit', '/__digi_test_form__')
+              form_script.write_text(source, encoding='utf-8')
+              class Quiet(SimpleHTTPRequestHandler):
+                  def log_message(self, *args):
+                      pass
+              server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=temp))
+              threading.Thread(target=server.serve_forever, daemon=True).start()
+              base = f'http://127.0.0.1:{server.server_port}/'
+              with sync_playwright() as p:
+                  browser = p.chromium.launch()
+                  for width in (1280, 390):
+                      context = browser.new_context(viewport={'width': width, 'height': 844},
+                                                    accept_downloads=True, service_workers='block')
+                      page = context.new_page()
+                      errors, external, mocked = [], [], []
+                      page.on('pageerror', lambda error: errors.append(type(error).__name__))
+                      def intercept(route):
+                          req = route.request
+                          if req.url.startswith(base) and req.method == 'GET':
+                              route.continue_()
+                          elif req.method == 'POST' and req.url == base + '__digi_test_form__':
+                              data = req.post_data_json
+                              assert data.get('access_key') == 'TEST-ONLY-NOT-A-CREDENTIAL'
+                              mocked.append(True)
+                              route.fulfill(status=200, content_type='application/json',
+                                            headers={'Access-Control-Allow-Origin': '*'},
+                                            body='{"success":true}')
+                          else:
+                              external.append(req.method)
+                              route.abort()
+                      context.route('**/*', intercept)
+                      assert page.goto(base + 'graduate-planner.html').ok
+                      expect(page.locator('#plan-summary')).to_contain_text('0 applications')
+                      page.locator('#school-name').fill('Example University')
+                      page.locator('#program-name').fill('Example law program')
+                      page.locator('#application-type').select_option('professional')
+                      page.locator('#application-deadline').fill('2027-02-01')
+                      page.locator('#save-application').click()
+                      expect(page.locator('.application-card')).to_have_count(1)
+                      page.locator('.add-task-form input[name=title]').fill('Draft statement')
+                      page.locator('.add-task-form button').click()
+                      page.locator('input[data-action=toggle-task]').check()
+                      expect(page.locator('#plan-summary')).to_contain_text('1 of 1 tasks complete')
+                      page.get_by_role('button', name='Edit application').click()
+                      page.locator('#program-name').fill('Example revised program')
+                      page.locator('#save-application').click()
+                      expect(page.locator('.application-card')).to_contain_text('Example revised program')
+                      page.locator('#filter-search').fill('no matching result')
+                      expect(page.locator('.application-card')).to_have_count(0)
+                      page.locator('#filter-search').fill('')
+                      with page.expect_download() as result:
+                          page.locator('#export-plan').click()
+                      exported = json.loads(Path(result.value.path()).read_text())
+                      assert len(exported['applications']) == 1
+                      assert exported['applications'][0]['tasks'][0]['complete'] is True
+                      page.locator('#import-plan-file').set_input_files({
+                          'name':'invalid.json', 'mimeType':'application/json', 'buffer':b'not JSON'})
+                      expect(page.locator('#planner-status')).to_contain_text('Import failed')
+                      expect(page.locator('.application-card')).to_have_count(1)
+                      page.once('dialog', lambda dialog: dialog.accept())
+                      page.locator('#clear-plan').click()
+                      expect(page.locator('.application-card')).to_have_count(0)
+                      page.locator('#import-plan-file').set_input_files({
+                          'name':'backup.json', 'mimeType':'application/json',
+                          'buffer':json.dumps(exported).encode()})
+                      expect(page.locator('.application-card')).to_have_count(1)
+                      assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Planner horizontal overflow'
+                      assert not external, 'Unexpected planner external request'
+                      assert not errors, 'Planner browser error'
+                      page.reload()
+                      expect(page.locator('.application-card')).to_have_count(0)
+                      print(f'Planner functional checks passed at viewport {width}')
+                      for name in ('index.html','academies-and-camps.html','college-guidance.html',
+                                   'career-development.html','innovation-consulting.html','creative-production.html'):
+                          assert page.goto(base + name).ok
+                          expect(page.locator('h1').first).to_be_visible()
+                      for name in ('schools.html','communities.html','playing-field.html'):
+                          assert page.goto(base + name).ok
+                          f = page.locator('form[data-digi-form]')
+                          expect(f).to_have_count(1)
+                          expect(f.locator('input[name=adult]')).not_to_be_checked()
+                          assert f.locator('input[name=adult]').evaluate('(el) => el.required')
+                          for field in f.locator('input[required]:not([type=checkbox]), textarea[required]').all():
+                              field.fill('test@example.invalid' if field.get_attribute('type') == 'email' else 'Synthetic test only')
+                          f.locator('input[name=adult]').check()
+                          before = len(mocked)
+                          f.locator('button[type=submit]').click()
+                          expect(f.locator('[data-digi-status]')).to_contain_text('Your message has been received')
+                          assert len(mocked) == before + 1, 'Expected one intercepted form request'
+                      assert len(mocked) == 3
+                      print(f'All three contact forms passed mocked submission at {width}; no live submission')
+                      context.close()
+                  browser.close()
+              server.shutdown()
+          PY
