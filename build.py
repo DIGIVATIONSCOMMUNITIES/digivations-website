@@ -34,9 +34,20 @@ SITE_LINKS = '<p class="sites">Our other websites: <a href="https://digivationsx
 
 NAV=[("index.html","Home"),("discovery/","Why DIGIVATIONS?"),("institute.html","Institute"),("academies-and-camps.html","Academies & camps"),("xgens.html","XGENS"),("communities.html","Communities"),("playing-field.html","Playing Field of Life"),("schools.html","For schools"),("about.html","About")]
 ADDR='DIGIVATIONS XGENS COMMUNITIES · 757 Warren Road, Suite 4988, Ithaca, NY 14850 · <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org">Dr.Steve@DIGIVATIONSXGENS.org</a>'
+SERVICE_CONTEXT = {
+    "college-guidance.html": ("college-university", "K–12, college &amp; university"),
+    "graduate-planner.html": ("graduate-professional", "Graduate, law &amp; professional schools"),
+    "career-development.html": ("career-talent", "Career, talent &amp; innovation"),
+    "creative-production.html": ("creative-pathways", "Music, arts &amp; creative professions"),
+    "innovation-consulting.html": ("institutions-industry", "Institutions, industry &amp; economic development"),
+}
 def page(fn,title,desc,body,extra_head="",script=""):
     if fn in PROTECTED_PAGES or fn not in BUILD_ONLY:
         return
+    if fn in SERVICE_CONTEXT:
+        anchor, label = SERVICE_CONTEXT[fn]
+        contextual = f'<div class="wrap"><p class="small" aria-label="Service pathway"><a href="communities.html#services">Architecture of Discovery™ 360° services</a> · <a href="communities.html#{anchor}">{label}</a></p></div>'
+        body = body.replace("</header>", "</header>" + contextual, 1)
     canonical = f'<link rel="canonical" href="{BASE_URL}/{"" if fn == "index.html" else fn}">' if fn in CANONICAL_PAGES else ""
     footer_links = SITE_LINKS if fn in CANONICAL_PAGES else ""
     staff_link = ' · <a href="staff.html">Staff</a>' if fn in {"index.html", "communities.html"} else ""
@@ -76,6 +87,8 @@ SUMMER_BLOCK='''<section><div class="wrap">
 <a class="btn" href="https://digivationsacademiesandcamps.org">Register for Summer 2027</a>
 </div></section>'''
 
+SERVICE_DIRECTORY = '<div class="grid">\n<article class="card dg" id="k12-pathways"><h3>K–12 education &amp; school pathways</h3><p>For parents, guardians, counselors and schools: middle and high school trajectory planning, homeschool, Model UN, public/private school choices, trades and vocational exploration.</p><a class="more" href="college-guidance.html#education-pathways">Explore K–12 and alternative education pathways →</a><a class="more" href="schools.html">School programmes and educator inquiries →</a></article>\n<article class="card dg" id="college-university"><h3>College &amp; university</h3><p>Academic direction, admissions planning, interdisciplinary interests, extracurricular experiences, internships and preparation for the next academic or professional step.</p><a class="more" href="college-guidance.html">Explore college and applicant guidance →</a><a class="more" href="college-guidance.html#education-pathways">Education pathway worksheet →</a></article>\n<article class="card dg" id="graduate-professional"><h3>Graduate, law &amp; professional schools</h3><p>Personalized planning inquiries, school comparisons, application workbooks, tasks and verified deadlines.</p><a class="more" href="graduate-planner.html">Open the application planner →</a><a class="more" href="graduate-planner.html#planning-products">Explore personalized planning products →</a></article>\n<article class="card dg" id="career-talent"><h3>Career, talent &amp; innovation pathways</h3><p>Early-career through senior professionals, athletics, vocations, technology, invention, entrepreneurship, leadership, mentoring and project management.</p><a class="more" href="career-development.html">Explore career development →</a><a class="more" href="career-development.html#professional-pathways">Explore professional and innovation pathways →</a></article>\n<article class="card dg" id="creative-pathways"><h3>Music, arts &amp; creative professions</h3><p>Composition, performance, creative portfolios, music, theatre, film, television, casting, talent development, arts education and academic collaboration.</p><a class="more" href="creative-production.html">Explore academic and creative services →</a><a class="more" href="creative-production.html#professional-pathways">Explore music and creative pathways →</a></article>\n<article class="card dg" id="institutions-industry"><h3>Institutions, industry &amp; economic development</h3><p>School and university recruitment, institutional innovation, manufacturing, emerging technology, teams, enterprise and talent needs. Inquire about research and advisory services.</p><a class="more" href="innovation-consulting.html">Explore institutional innovation consulting →</a><a class="more" href="innovation-consulting.html#talent-needs">Organizational talent and recruitment →</a></article>\n<article class="card pfc" id="lifelong-development"><h3>Human flourishing &amp; lifelong development</h3><p>The Playing Field of Life™: a 90-day programme for adults at a turning point, with a youth track for ages 12 to 18 offered through schools and families.</p><a class="more" href="playing-field.html">Explore The Playing Field of Life →</a></article>\n</div>'
+
 # HOME
 page("index.html","DIGIVATIONS · NASA award-winning education since 1998",
 "DIGIVATIONS joins science, the arts, the humanities and movement. Institute, academies and camps, XGENS Communities and The Playing Field of Life.",
@@ -83,18 +96,8 @@ f'''<header class="hero"><div class="wrap">
 <p class="eyebrow">NASA award-winning education nonprofit · since 1998</p>
 <h1>Learning that joins science, the arts, the humanities and the body.</h1>
 <p class="lead">DIGIVATIONS helps young people and the adults who teach them turn curiosity into real work, through a curriculum that brings STEM + ARTS + HUMANITIES + KINESTHETICS together.</p>
-<a class="btn" href="schools.html">Bring DIGIVATIONS to your school</a><a class="btn ghost" href="playing-field.html">The Playing Field of Life for adults</a>
-<div aria-label="Education and professional service links">
-<h2 style="color:#fff;margin-top:24px">Education, Career &amp; Creative Services</h2>
-<a class="btn ghost" href="college-guidance.html#education-pathways">Education &amp; College Pathways</a>
-<a class="btn ghost" href="graduate-planner.html#planning-products">Graduate &amp; Law School Planning</a>
-<a class="btn ghost" href="career-development.html#professional-pathways">Professional &amp; Innovation Pathways</a>
-<a class="btn ghost" href="creative-production.html#professional-pathways">Music &amp; Creative Pathways</a>
-<a class="btn ghost" href="innovation-consulting.html">Institutional Consulting</a>
-<a class="btn ghost" href="innovation-consulting.html#talent-needs">Organizational Talent &amp; Recruitment</a>
-<a class="btn ghost" href="media-center.html">Media &amp; Knowledge</a>
-<a class="btn ghost" href="giving-center.html">Giving Center</a>
-</div>
+<a class="btn" href="#families-schools">For families, schools &amp; young learners</a>
+<a class="btn ghost" href="#architecture-services">Architecture of Discovery™ 360° Services</a>
 </div></header>
 {SUMMER_BLOCK}
 <section><div class="wrap">
@@ -112,40 +115,33 @@ f'''<header class="hero"><div class="wrap">
 </div>
 <p style="margin-top:22px">Our DIGIVATIONS XGENS Model UN delegations have taken part in conferences at Cornell, Harvard and Yale, and at the United Nations in New York and Geneva.</p>
 </div></section>
-<section><div class="wrap">
-<h2>Our programmes</h2>
+<section id="families-schools"><div class="wrap">
+<h2>For families, schools &amp; young learners</h2>
+<h3>Our programmes</h3>
 <div class="grid">
 <div class="card dg"><b>DIGIVATIONS Institute</b>The home of our NASA award-winning curriculum and of professional development for educators.<a class="more" href="institute.html">The Institute →</a></div>
 <div class="card dg"><b>DIGIVATIONS academies and camps</b>Hands-on programmes for middle and high school students, now based in Ithaca, New York.<a class="more" href="academies-and-camps.html">Academies and camps →</a></div>
 <div class="card dg"><b>DIGIVATIONS XGENS</b>A global Model UN programme and delegation, a 17 UN Sustainable Development Goals Institute, homeschool programming and courses.<a class="more" href="xgens.html">XGENS →</a></div>
-<div class="card dg"><b>DIGIVATIONS COMMUNITIES</b>College and career advising, workforce development, and innovation pipeline consulting from bench to company, product and process.<a class="more" href="communities.html">Communities →</a></div>
-<div class="card pfc"><b>The Playing Field of Life™</b>A 90-day programme for adults at a turning point, with a youth track for ages 12 to 18 offered through schools and families.<a class="more" href="playing-field.html">The Playing Field of Life →</a></div>
+<div class="card pfc"><b>The Playing Field of Life™ for young people</b>A youth track for ages 12 to 18 offered through schools and families.<a class="more" href="playing-field.html">Explore The Playing Field of Life →</a></div>
 </div>
 </div></section>
 <section><div class="wrap">
 <h2>For schools, districts and families</h2>
 <p>We work with principals, teachers, counsellors, districts, BOCES, independent schools, parent associations and youth organisations to bring DIGIVATIONS programmes to students in grades 6 to 12.</p>
-<a class="btn" href="schools.html">Start a conversation</a>
+<a class="btn" href="schools.html">Bring DIGIVATIONS to your school</a>
 </div></section>
-<section><div class="wrap">
-<h2>DIGIVATIONS COMMUNITIES</h2>
-<p>College and graduate-school planning, professional development, institutional innovation consulting, and academic and creative collaboration.</p>
+<section id="architecture-services"><div class="wrap">
+<h2>The Architecture of Discovery™ — 360° Pathways &amp; Advisory Services</h2>
+<p>DIGIVATIONS COMMUNITIES connects learning, talent, creativity, innovation and economic development across a lifetime. Choose the audience or pathway that fits your goals.</p>
+{SERVICE_DIRECTORY}
+<p><a class="btn" href="communities.html#services">Explore the full service directory</a> <a href="communities.html">DIGIVATIONS COMMUNITIES</a></p>
+</div></section>
+<section id="media-resources"><div class="wrap">
+<h2>Media, Knowledge &amp; Nonprofit Support</h2>
 <div class="grid">
-<div class="card dg"><b>College and applicant guidance</b>Plan a next step in college, graduate school or a professional programme.<a class="more" href="college-guidance.html">Explore education planning →</a><a class="more" href="college-guidance.html#education-pathways">Middle school, high school, homeschool, Model UN and trades →</a></div>
-<div class="card dg"><b>Application planning tool</b>Organise schools, tasks and verified deadlines in your browser.<a class="more" href="graduate-planner.html">Open the planner →</a><a class="more" href="graduate-planner.html#planning-products">Explore personalized planning products →</a></div>
-<div class="card dg"><b>Professional development</b>Explore transitions and opportunities across a working life.<a class="more" href="career-development.html">Explore career development →</a></div>
-<div class="card dg"><b>Institutional consulting</b>Connect research and multidisciplinary talent to new possibilities.<a class="more" href="innovation-consulting.html">Explore innovation consulting →</a></div>
-<div class="card dg"><b>Academic and creative production</b>Discuss creative work, music composition and production.<a class="more" href="creative-production.html">Explore creative services →</a></div>
+<article class="card dg"><h3>Media &amp; Knowledge</h3><p>Planned organizational publication, newsletter, books, podcasts and interviews.</p><a class="more" href="media-center.html">Media &amp; Knowledge Center →</a><p class="small"><a href="{STEVEN_SITE}">StevenLeeBerman.org</a> · <a href="{SOUNDQUEST_SITE}">Anne’s SoundQuest Studio</a></p></article>
+<article class="card pfc"><h3>Giving Center</h3><p>Proposed designated educational funds and sponsorship inquiries; charitable giving is separate from subscriptions and tuition.</p><a class="more" href="giving-center.html">Explore the Giving Center →</a></article>
 </div>
-<h2>Professional and Creative Pathways</h2>
-<div class="grid">
-<div class="card dg"><b>Professional &amp; Innovation Pathways</b>For high school through university and professional school, emerging through senior professionals: career strategy, athletics, vocations, technology, invention, entrepreneurship, leadership and project management.<a class="more" href="career-development.html#professional-pathways">Explore professional pathways →</a></div>
-<div class="card dg"><b>Music &amp; Creative Pathways</b>Composition, performance, music, theatre, film, television, casting, talent development, arts education, creative portfolios and project management.<a class="more" href="creative-production.html#professional-pathways">Explore creative pathways →</a></div>
-</div>
-<p><a class="btn" href="communities.html">Explore DIGIVATIONS COMMUNITIES</a></p>
-<h2>Media &amp; Knowledge</h2>
-<p>Explore the planned DIGIVATIONS organizational publication, podcast, books and educational resources.</p>
-<p><a href="media-center.html">Media &amp; Knowledge Center</a> · <a href="giving-center.html">Giving Center</a> · <a href="{STEVEN_SITE}">StevenLeeBerman.org</a> · <a href="{SOUNDQUEST_SITE}">Anne’s SoundQuest Studio</a></p>
 </div></section>''')
 
 # INSTITUTE
@@ -303,19 +299,9 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <h2>STEM + ARTS + HUMANITIES + KINESTHETICS</h2>
 {PILLARS}
 <p>DIGIVATIONS was founded in 1998. Communities brings together scientific, technical, artistic, humanistic and embodied ways of thinking to support discovery and create new possibilities.</p>
-<h2 id="services">What Communities offers</h2>
-<div class="grid">
-<div class="card dg"><b>College and graduate/professional planning</b>Planning support for college students and graduate or professional school applicants.<a class="more" href="college-guidance.html">College and applicant guidance →</a><a class="more" href="college-guidance.html#education-pathways">Explore all education pathways →</a></div>
-<div class="card dg"><b>Graduate and professional application planner</b>A private, browser-only workspace for organizing schools, applications, tasks and deadlines.<a class="more" href="graduate-planner.html">Open the application planner →</a><a class="more" href="graduate-planner.html#planning-products">Explore personalized workbooks and advisory services →</a></div>
-<div class="card dg"><b>Career development</b>For early-career and established professionals exploring a next step, new field or meaningful project.<a class="more" href="career-development.html">Explore career development →</a></div>
-<div class="card dg"><b>Institutional innovation consulting</b>Collaboratory and pipeline development from research and ideas toward ventures, products and processes.<a class="more" href="innovation-consulting.html">Explore innovation consulting →</a></div>
-<div class="card dg"><b>Academic and creative production</b>Inquiries about academic collaboration, creative work, music composition and production.<a class="more" href="creative-production.html">Explore creative services →</a></div>
-</div>
-<h2>Professional and Creative Pathways</h2>
-<div class="grid">
-<div class="card dg"><b>Professional &amp; Innovation Pathways</b>For high school through university and professional school, emerging through senior professionals: career strategy, athletics, vocations, technology, invention, entrepreneurship, leadership and project management.<a class="more" href="career-development.html#professional-pathways">Explore professional pathways →</a></div>
-<div class="card dg"><b>Music &amp; Creative Pathways</b>Composition, performance, music, theatre, film, television, casting, talent development, arts education, creative portfolios and project management.<a class="more" href="creative-production.html#professional-pathways">Explore creative pathways →</a></div>
-</div>
+<h2 id="services">The Architecture of Discovery™ — 360° Pathways &amp; Advisory Services</h2>
+<p>Choose a pathway for individuals, families, counselors, schools, universities, industry or institutions. Each service page explains what you can use today and what may be requested as an advisory engagement.</p>
+{SERVICE_DIRECTORY}
 <p><a href="media-center.html">Media &amp; Knowledge Center</a> · <a href="giving-center.html">Giving Center</a></p>
 <h3>Who we serve</h3>
 <p>Students (and their parents) in high school, college and university, graduate and professional schools; faculty; and early-career and established professionals.</p>
