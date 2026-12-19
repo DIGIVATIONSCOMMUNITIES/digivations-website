@@ -6,7 +6,7 @@ on:
 permissions: {}
 jobs:
   verify:
-    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website' && github.event.before == 'be4b9b88697ccb374895827ebf64a4d1ca3e87d5'
+    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website' && github.event.before == '74407c0e32587d0605073903bb0e46f5594afc0c'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -18,11 +18,12 @@ jobs:
           set -eu
           git init -q .
           git remote add origin https://github.com/DIGIVATIONSCOMMUNITIES/digivations-website.git
-          git fetch --quiet --depth=2 origin "$EXPECTED_HEAD"
+          git fetch --quiet --depth=3 origin "$EXPECTED_HEAD"
           git checkout --quiet --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git rev-parse HEAD^)" = 'be4b9b88697ccb374895827ebf64a4d1ca3e87d5'
-          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/whole-student-browser-verification.yml'
+          test "$(git rev-parse HEAD^)" = '74407c0e32587d0605073903bb0e46f5594afc0c'
+          test "$(git rev-parse HEAD^^)" = 'be4b9b88697ccb374895827ebf64a4d1ca3e87d5'
+          test "$(git diff --name-only HEAD^^ HEAD)" = '.github/workflows/whole-student-browser-verification.yml'
       - name: Public regression tests and JavaScript syntax
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
@@ -86,11 +87,17 @@ jobs:
                           page.locator('#profile-goals').fill('Synthetic public service')
                           with page.expect_download() as d:
                               page.locator('#profile-export').click()
-                          data=Path(d.value.path()).read_text(encoding='utf-8-sig')
-                          assert 'Synthetic University' in data
+                          downloaded=Path(d.value.path()).read_bytes()
+                          assert 'Synthetic University' in downloaded.decode('utf-8-sig')
                           page.locator('#profile-institution').fill('changed')
-                          page.locator('#profile-file').set_input_files({'name':'profile.csv','mimeType':'text/csv','buffer':data.encode('utf-8')})
+                          dialogs=[]
+                          def confirm_replace(dialog):
+                              dialogs.append((dialog.type,dialog.message))
+                              dialog.accept() if dialog.type=='confirm' and dialog.message=='Replace current profile with the imported file?' else dialog.dismiss()
+                          page.once('dialog',confirm_replace)
+                          page.locator('#profile-file').set_input_files({'name':'profile.csv','mimeType':'text/csv','buffer':downloaded})
                           expect(page.locator('#profile-institution')).to_have_value('Synthetic University')
+                          assert dialogs==[('confirm','Replace current profile with the imported file?')],dialogs
                           page.locator('#school-name').fill('Synthetic school')
                           page.locator('#program-name').fill('Synthetic program')
                           page.locator('#save-application').click()
