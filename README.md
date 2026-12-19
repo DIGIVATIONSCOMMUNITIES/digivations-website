@@ -1,6 +1,6 @@
 # DIGIVATIONS XGENS COMMUNITIES — website
 
-Public website for DIGIVATIONS and its affiliates. Plain HTML and CSS: no build step and no server.
+Public website for DIGIVATIONS and its affiliates. Published pages are static HTML and CSS; `build.py` generates the pages from their source templates.
 
 ## Publish with GitHub Pages
 1. On GitHub, open this repository, then **Settings → Pages**.
@@ -33,4 +33,12 @@ The School enquiry, Communities and Playing Field of Life forms all use `forms.j
 - The reel link and the confirmed camp names
 
 ## Editing
-Each page is a single `.html` file. `build.py` is the script that generated these pages. Small text edits can be made directly in GitHub's editor (open the file, then the pencil icon).
+`build.py` generates the HTML pages, sitemap and robots file. It normally rebuilds all generated pages; `DIGI_BUILD_ONLY` limits generation to a comma-separated list of outputs, for example:
+
+```sh
+DIGI_BUILD_ONLY=communities.html,graduate-planner.html,sitemap.xml python build.py
+```
+
+Run the public-service regression checks with `python -m unittest discover -s tests`.
+
+The graduate and professional application planner runs entirely in the visitor's browser tab. Its plan is not sent to a server or saved in browser storage; visitors can explicitly export or import a JSON backup. Deadline and requirement verification remains the visitor's responsibility.

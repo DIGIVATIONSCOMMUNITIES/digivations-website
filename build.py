@@ -1,6 +1,37 @@
+import os
+from pathlib import Path
+
+REQUESTED_PAGES = {
+    item.strip() for item in os.environ.get("DIGI_BUILD_ONLY", "").split(",") if item.strip()
+}
+BASE_URL = "https://digivationsacademies.org"
+CANONICAL_PAGES = {
+    "index.html", "communities.html", "college-guidance.html", "graduate-planner.html",
+    "career-development.html", "innovation-consulting.html", "creative-production.html",
+}
+# Preserve the original independent HTML pages. Only the previously approved
+# public-service generated outputs may be rebuilt in this review candidate.
+PROTECTED_PAGES = frozenset({
+    "institute.html", "academies-and-camps.html", "xgens.html",
+    "schools.html", "about.html", "playing-field.html",
+})
+NORMAL_OUTPUTS = frozenset(CANONICAL_PAGES | {"sitemap.xml", "robots.txt"})
+if REQUESTED_PAGES - NORMAL_OUTPUTS:
+    raise ValueError("Unknown or protected build output; original pages are not generated")
+BUILD_ONLY = REQUESTED_PAGES or NORMAL_OUTPUTS
+# Phase 1: reject preview modes; draft media and giving routes are not shipped.
+if os.environ.get("DIGI_REVIEW_MEDIA_NAV"):
+    raise ValueError("Phase 1 does not generate draft preview routes")
+SITE_LINKS = '<p class="sites">Our other websites: <a href="https://xgens.org" target="_blank" rel="noopener">XGENS.org</a> · <a href="https://digivationsxgens.org" target="_blank" rel="noopener">DIGIVATIONSXGENS.org</a> · <a href="https://digivationscommunities.org" target="_blank" rel="noopener">DIGIVATIONSCOMMUNITIES.org</a> · <a href="https://digivationsacademiesandcamps.org" target="_blank" rel="noopener">DIGIVATIONSACADEMIESANDCAMPS.org</a></p>'
+
 NAV=[("index.html","Home"),("discovery/","Why DIGIVATIONS?"),("institute.html","Institute"),("academies-and-camps.html","Academies & camps"),("xgens.html","XGENS"),("communities.html","Communities"),("playing-field.html","Playing Field of Life"),("schools.html","For schools"),("about.html","About")]
 ADDR='DIGIVATIONS XGENS COMMUNITIES · 757 Warren Road, Suite 4988, Ithaca, NY 14850 · <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org">Dr.Steve@DIGIVATIONSXGENS.org</a>'
 def page(fn,title,desc,body,extra_head="",script=""):
+    if fn in PROTECTED_PAGES or fn not in BUILD_ONLY:
+        return
+    canonical = f'<link rel="canonical" href="{BASE_URL}/{"" if fn == "index.html" else fn}">' if fn in CANONICAL_PAGES else ""
+    footer_links = SITE_LINKS if fn in CANONICAL_PAGES else ""
+    staff_link = ' · <a href="staff.html">Staff</a>' if fn in {"index.html", "communities.html"} else ""
     nav="".join(f'<a class="n" href="{h}"{" aria-current=\"page\"" if h==fn else ""}>{l}</a>' for h,l in NAV)
     html=f'''<!DOCTYPE html>
 <html lang="en">
@@ -9,6 +40,7 @@ def page(fn,title,desc,body,extra_head="",script=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+{canonical}
 <link rel="stylesheet" href="site.css">
 {extra_head}
 </head>
@@ -16,14 +48,15 @@ def page(fn,title,desc,body,extra_head="",script=""):
 <nav class="topnav" aria-label="Site"><div class="wrap"><a class="brand" href="index.html">DIGI<span>VATIONS</span></a>{nav}</div></nav>
 {body}
 <footer><div class="wrap">
+{footer_links}
 <p>{ADDR}</p>
 <p>DIGIVATIONS is a NASA award-winning 501(c)(3) education nonprofit. We correspond about youth programmes only with parents, guardians, educators and organisations, never directly with students.</p>
-<p>Copyright © 2026 DIGIVATIONS XGENS COMMUNITIES. DIGIVATIONS is a trademark of Steven Lee Berman. All rights reserved.</p>
+<p>Copyright © 2026 DIGIVATIONS XGENS COMMUNITIES. DIGIVATIONS is a trademark of Steven Lee Berman. All rights reserved.{staff_link}</p>
 </div></footer>
 {script}
 </body>
 </html>'''
-    open(fn,"w").write(html)
+    Path(fn).write_text(html, encoding="utf-8")
 
 PILLARS='<div class="pillars"><span class="pill">STEM</span><span class="pill">ARTS</span><span class="pill">HUMANITIES</span><span class="pill">KINESTHETICS</span></div>'
 SUMMER_BLOCK='''<section><div class="wrap">
@@ -74,6 +107,18 @@ f'''<header class="hero"><div class="wrap">
 <h2>For schools, districts and families</h2>
 <p>We work with principals, teachers, counsellors, districts, BOCES, independent schools, parent associations and youth organisations to bring DIGIVATIONS programmes to students in grades 6 to 12.</p>
 <a class="btn" href="schools.html">Start a conversation</a>
+</div></section>
+<section><div class="wrap">
+<h2>DIGIVATIONS COMMUNITIES</h2>
+<p>College and graduate-school planning, professional development, institutional innovation consulting, and academic and creative collaboration.</p>
+<div class="grid">
+<div class="card dg"><b>College and applicant guidance</b>Plan a next step in college, graduate school or a professional programme.<a class="more" href="college-guidance.html">Explore education planning →</a></div>
+<div class="card dg"><b>Application planning tool</b>Organise schools, tasks and verified deadlines in your browser.<a class="more" href="graduate-planner.html">Open the planner →</a></div>
+<div class="card dg"><b>Professional development</b>Explore transitions and opportunities across a working life.<a class="more" href="career-development.html">Explore career development →</a></div>
+<div class="card dg"><b>Institutional consulting</b>Connect research and multidisciplinary talent to new possibilities.<a class="more" href="innovation-consulting.html">Explore innovation consulting →</a></div>
+<div class="card dg"><b>Academic and creative production</b>Discuss creative work, music composition and production.<a class="more" href="creative-production.html">Explore creative services →</a></div>
+</div>
+<p><a class="btn" href="communities.html">Explore DIGIVATIONS COMMUNITIES</a></p>
 </div></section>''')
 
 # INSTITUTE
@@ -160,12 +205,6 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS XGENS 
 </div></section>''')
 
 # SCHOOLS
-form_script='''<script>
-var TO="Dr.Steve@DIGIVATIONSXGENS.org";
-document.getElementById("sch").addEventListener("submit",function(e){e.preventDefault();var d=new FormData(e.target),l=[];d.forEach(function(v,k){l.push(k+": "+v)});
-window.location.href="mailto:"+TO+"?subject="+encodeURIComponent("DIGIVATIONS school enquiry: "+(d.get("organisation")||""))+"&body="+encodeURIComponent(l.join("\\n\\n"));
-document.getElementById("sent").textContent="Your email program should open with your enquiry ready to send. If nothing opens, please email "+TO+".";});
-</script>'''
 page("schools.html","DIGIVATIONS for schools, districts and families","Bring DIGIVATIONS programmes to middle and high school students: in-school programmes, educator development, academies and camps.",
 f'''<header class="hero"><div class="wrap"><p class="eyebrow">For schools, districts and families</p>
 <h1>Bring DIGIVATIONS to your students.</h1>
@@ -194,9 +233,11 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">For schools, distr
 <label><input type="checkbox" name="interest" value="Academies and camps"> Academies and camps</label>
 <label><input type="checkbox" name="interest" value="Playing Field of Life youth track"> The Playing Field of Life youth track</label></div>
 <div class="f"><label for="m">Anything else we should know?</label><textarea id="m" name="message"></textarea></div>
-<p><button class="btn" type="submit">Send enquiry</button></p><p class="small" id="sent"></p>
+<div class="f"><label><input type="checkbox" name="adult" required> I am 18 or older. Parents and guardians write on behalf of young people.</label></div>
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p><button class="btn" type="submit">Prepare email</button></p><p class="small" id="sent" data-digi-status role="status" aria-live="polite"></p>
 </form>
-</div></section>''',script=form_script)
+</div></section>''',script='<script src="forms.js" defer></script>')
 
 # ABOUT
 page("about.html","About DIGIVATIONS","The history and leadership of DIGIVATIONS, DIGIVATIONS Institute, XGENS and DIGIVATIONS XGENS Communities.",
@@ -224,38 +265,39 @@ page("about.html","About DIGIVATIONS","The history and leadership of DIGIVATIONS
 <p>757 Warren Road, Suite 4988, Ithaca, NY 14850<br><a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org">Dr.Steve@DIGIVATIONSXGENS.org</a> · 650-441-5100</p>
 </div></section>''')
 
-# COMMUNITIES (new)
-cscript='''<script>
-var TO="Dr.Steve@DIGIVATIONSXGENS.org";
-document.getElementById("cm").addEventListener("submit",function(e){e.preventDefault();var d=new FormData(e.target),l=[];d.forEach(function(v,k){l.push(k+": "+v)});
-window.location.href="mailto:"+TO+"?subject="+encodeURIComponent("DIGIVATIONS COMMUNITIES: "+(d.get("name")||""))+"&body="+encodeURIComponent(l.join("\\n\\n"));
-document.getElementById("csent").textContent="Your email program should open with your details ready to send. If nothing opens, please email "+TO+".";});
-</script>'''
+# COMMUNITIES
 page("communities.html","DIGIVATIONS COMMUNITIES · Innovation pipeline, advising and workforce development","DIGIVATIONS COMMUNITIES connects people and organisations to enable new innovative thinking, products, businesses and educational paradigms. College and career advising, workforce development and innovation pipeline consulting.",
-'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · DIGIVATIONSCOMMUNITIES.org</p>
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · <a href="https://digivationscommunities.org" target="_blank" rel="noopener" style="color:inherit">DIGIVATIONSCOMMUNITIES.org</a> · DIGIVATIONS founded 1998</p>
 <h1>Connecting people who might not otherwise meet, to create what none could alone.</h1>
 <p class="lead">DIGIVATIONS COMMUNITIES is focused on innovation pipeline development as well as education and learning. Individuals and organisations connect with others they might not otherwise readily meet, to collaborate and open new opportunities, with access to business development, mentoring and other resources.</p>
-<a class="btn" href="#join">Become a member</a><a class="btn ghost" href="#join">Make a tax-deductible donation</a></div></header>
+<p>DIGIVATIONS COMMUNITIES is an accelerator, incubator and collaboratory for multidisciplinary talents to connect through discovery, innovation and new enterprises.</p>
+<a class="btn" href="#services">Explore services</a><a class="btn ghost" href="#join">Membership inquiries</a><a class="btn ghost" href="#join">Giving inquiries</a></div></header>
 <section><div class="wrap">
-<h2>What Communities offers</h2>
+<h2>STEM + ARTS + HUMANITIES + KINESTHETICS</h2>
+{PILLARS}
+<p>DIGIVATIONS was founded in 1998. Communities brings together scientific, technical, artistic, humanistic and embodied ways of thinking to support discovery and create new possibilities.</p>
+<h2 id="services">What Communities offers</h2>
 <div class="grid">
-<div class="card dg"><b>College and career advising</b>For students and their parents, from high school through college, graduate and professional school.</div>
-<div class="card dg"><b>Workforce development and the future of work</b>For early-career and established professionals finding their next step.</div>
-<div class="card dg"><b>Innovation pipeline consulting</b>Knowledge and technology translation from bench to company, product and process.</div>
+<div class="card dg"><b>College and graduate/professional planning</b>Planning support for college students and graduate or professional school applicants.<a class="more" href="college-guidance.html">College and applicant guidance →</a></div>
+<div class="card dg"><b>Graduate and professional application planner</b>A private, browser-only workspace for organizing schools, applications, tasks and deadlines.<a class="more" href="graduate-planner.html">Open the application planner →</a></div>
+<div class="card dg"><b>Career development</b>For early-career and established professionals exploring a next step, new field or meaningful project.<a class="more" href="career-development.html">Explore career development →</a></div>
+<div class="card dg"><b>Institutional innovation consulting</b>Collaboratory and pipeline development from research and ideas toward ventures, products and processes.<a class="more" href="innovation-consulting.html">Explore innovation consulting →</a></div>
+<div class="card dg"><b>Academic and creative production</b>Inquiries about academic collaboration, creative work, music composition and production.<a class="more" href="creative-production.html">Explore creative services →</a></div>
 </div>
 <h3>Who we serve</h3>
 <p>Students (and their parents) in high school, college and university, graduate and professional schools; faculty; and early-career and established professionals.</p>
+<p>We also serve institutions and organisations, including applicants to graduate and professional schools. Adults inquire for themselves. Parents or guardians make contact on behalf of young people under 18.</p>
 <h3>Built on years of expertise</h3>
 <p>Business, design thinking, economics, education, entrepreneurship, corporate and intellectual property law, organisational development, management, and advanced scientific research and technology development.</p>
 <h3>Our driving mission</h3>
 <p>To fluidly connect others to enable new innovative thinking, methods, products, processes and businesses, as well as new educational paradigms.</p>
 </div></section>
 <section id="join"><div class="wrap">
-<h2>Become a founding member</h2>
-<p>DIGIVATIONS COMMUNITIES is developing organically under the auspices of the DIGIVATIONS INSTITUTE 501(c)(3) educational nonprofit, supported by tax-deductible donations. Anyone who donates at least $50 will, in addition to their tax deduction, be considered a founding community member and offered a heavily discounted yearly subscription.</p>
-<p>We invite you, at the very least, to explore our offerings and leave your information. We greatly appreciate a tax-deductible donation at any level, and a donation will ensure that we are in contact soon.</p>
-<p class="note" data-placeholder="donation-link">[PLACEHOLDER: donation link to be added]</p>
-<form id="cm">
+<h2>Founding membership inquiries</h2>
+<p>DIGIVATIONS COMMUNITIES is developing organically under the auspices of the DIGIVATIONS INSTITUTE 501(c)(3) educational nonprofit, supported by charitable giving. Earlier materials described a founding-member donation alongside a discounted yearly subscription. That proposal is not an active offer: this site does not sell a membership subscription or promise a discount. Any separately authorized commercial service would have its own terms and price; donations do not pay tuition or commercial fees.</p>
+<p>We invite you to explore our offerings and get in touch. Donations support the nonprofit educational mission and are separate from tuition and commercial service fees. No donation, tuition or service payment is accepted through this website, and an inquiry does not initiate a payment.</p>
+<p class="note">No donation link is configured. To discuss charitable support, an adult may <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=DIGIVATIONS%20COMMUNITIES%20donation%20inquiry">email the DIGIVATIONS team</a>. Any email must be reviewed and sent by you.</p>
+<form id="cm" data-digi-form="Communities">
 <div class="f"><label for="cn">Name</label><input id="cn" type="text" name="name" required></div>
 <div class="f"><label for="ce">Email</label><input id="ce" type="email" name="email" required></div>
 <div class="f"><label for="cr">I am</label><select id="cr" name="role"><option>A parent of a high school student</option><option>A college, graduate or professional student</option><option>Faculty</option><option>An early-career professional</option><option>An established professional</option><option>An organisation or company</option></select></div>
@@ -263,14 +305,158 @@ page("communities.html","DIGIVATIONS COMMUNITIES · Innovation pipeline, advisin
 <label><input type="checkbox" name="interest" value="College and career advising"> College and career advising</label>
 <label><input type="checkbox" name="interest" value="Workforce development"> Workforce development and the future of work</label>
 <label><input type="checkbox" name="interest" value="Innovation pipeline consulting"> Innovation pipeline consulting</label>
-<label><input type="checkbox" name="interest" value="Founding membership"> Founding membership (donation of $50 or more)</label></div>
+<label><input type="checkbox" name="interest" value="Founding membership"> Founding membership (interest only; no payment)</label></div>
 <div class="f"><label for="cmsg">Tell us about your interests</label><textarea id="cmsg" name="message"></textarea></div>
-<p><button class="btn" type="submit">Send my information</button></p><p class="small" id="csent"></p>
+<div class="f"><label><input type="checkbox" name="adult" required> I am 18 or older. Parents and guardians write on behalf of young people.</label></div>
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p><button class="btn" type="submit">Send my information</button></p><p class="small" id="csent" data-digi-status role="status" aria-live="polite"></p>
 </form>
 <p class="small">Please do not submit information about anyone under 18; parents and guardians may write on their child’s behalf.</p>
 <p style="margin-top:26px">Thank you for the opportunity to learn more about your interests.</p>
 <p>All the best,<br><b>Drs. Steve and Anne Berman</b><br>Founders, DIGIVATIONS</p>
 <p class="note">DIGIVATIONS’ mission since its inception, teaching more than 5,000 students and 2,000 educators: “Inspiring the Next Generation of Innovators, Mentors and Leaders.”</p>
-</div></section>''',script=cscript)
+</div></section>''',script='<script src="forms.js" defer></script>')
+
+# COMMUNITY SERVICES
+page("college-guidance.html","College and graduate school planning · DIGIVATIONS COMMUNITIES","Planning conversations for college students and graduate or professional school applicants, with an editable browser-only application planner.",
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · DIGIVATIONS founded 1998</p>
+<h1>Make a thoughtful next move in education.</h1>
+<p class="lead">College students and graduate or professional school applicants can bring questions, interests and next steps into a multidisciplinary planning conversation.</p>
+<a class="btn" href="graduate-planner.html">Open the application planner</a>
+<a class="btn ghost" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=College%20and%20applicant%20planning%20inquiry">Request an adult conversation</a></div></header>
+<section><div class="wrap">
+<h2>Planning that starts with your goals</h2>
+<div class="grid">
+<div class="card dg"><b>College students</b>Clarify academic and creative interests, explore interdisciplinary pathways and organize questions for advisors.</div>
+<div class="card dg"><b>Graduate and professional applicants</b>Compare programs, track application materials and plan tasks against deadlines you verify with each institution.</div>
+<div class="card dg"><b>Parents and mentors</b>Support young people while keeping application choices and personal information in their control.</div>
+</div>
+<h2 style="margin-top:30px">A whole-person perspective</h2>
+{PILLARS}
+<p>STEM + ARTS + HUMANITIES + KINESTHETICS are equally valued. A useful plan can include research, practice, creativity, communication, wellbeing and the realities of time and resources.</p>
+<p class="note">The planner contains no school recommendations, admissions statistics, automatic deadline updates or admissions guarantees. Verify requirements and dates with each school. Do not enter sensitive personal information.</p>
+<p class="small">The inquiry link opens your email program; nothing is delivered unless you review and send it. Adults may contact us directly. For anyone under 18, a parent or guardian must make contact.</p>
+</div></section>''')
+
+page("career-development.html","Career development · DIGIVATIONS COMMUNITIES","Multidisciplinary career and workforce-development conversations for early-career and established professionals.",
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Workforce development</p>
+<h1>Build a career around what you can bring together.</h1>
+<p class="lead">For early-career and established professionals who are navigating a transition, exploring a new field or connecting skills across disciplines.</p>
+<a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Career%20development%20inquiry">Request an adult conversation</a></div></header>
+<section><div class="wrap">
+<h2>From reflection to practical next steps</h2>
+<div class="grid">
+<div class="card dg"><b>Early-career professionals</b>Map your skills, interests and experience; identify questions and next steps for career exploration.</div>
+<div class="card dg"><b>Established professionals</b>Explore a new direction, an interdisciplinary project, mentoring or a second chapter.</div>
+<div class="card dg"><b>Teams and organisations</b>Discuss workforce development and the ways multidisciplinary collaboration can support innovation.</div>
+</div>
+{PILLARS}
+<p>We bring STEM + ARTS + HUMANITIES + KINESTHETICS together without ranking one form of expertise above another. The first step is a conversation about fit and scope; outcomes and availability are not guaranteed.</p>
+<p class="small">The inquiry link opens your email program. You must review and send the message yourself; no form data is transmitted from this page.</p>
+</div></section>''')
+
+page("innovation-consulting.html","Institutional innovation consulting · DIGIVATIONS COMMUNITIES","Institutional innovation consulting, incubator and collaboratory conversations for multidisciplinary research, education and new enterprises.",
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Accelerator · incubator · collaboratory</p>
+<h1>Connect discovery to new possibilities.</h1>
+<p class="lead">A collaboratory for institutions and multidisciplinary teams exploring how research, creativity and expertise can move toward new ventures, products, processes and educational paradigms.</p>
+<a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Institutional%20innovation%20consulting%20inquiry">Discuss an institutional inquiry</a></div></header>
+<section><div class="wrap">
+<h2>Areas to explore together</h2>
+<div class="grid">
+<div class="card dg"><b>Innovation pipelines</b>Map opportunities to translate knowledge and technology from research toward applications.</div>
+<div class="card dg"><b>Accelerator and incubator design</b>Discuss structures that connect people, ideas, mentorship and potential new enterprises.</div>
+<div class="card dg"><b>Cross-disciplinary collaborations</b>Bring academic, scientific, creative, business and community perspectives into a shared problem space.</div>
+<div class="card dg"><b>Education and workforce futures</b>Explore learning and workforce approaches that connect disciplines to practical discovery.</div>
+</div>
+<h2 style="margin-top:30px">A balanced foundation</h2>
+{PILLARS}
+<p>Our framing gives STEM, arts, humanities and kinesthetics equal prominence. Any engagement begins with an adult conversation about institutional needs, scope, fit and authorization; no outcomes or availability are promised on this page.</p>
+<p class="small">The email link opens your email program and requires you to review and send. No information is submitted automatically.</p>
+</div></section>''')
+
+page("creative-production.html","Academic, creative and music production · DIGIVATIONS COMMUNITIES","Academic collaboration and creative services inquiries spanning music composition, production and multidisciplinary work.",
+f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Academic and creative services</p>
+<h1>Make room for ideas across disciplines.</h1>
+<p class="lead">Academic, creative and music inquiries for collaborators exploring composition, production, research and work that bridges fields.</p>
+<a class="btn" href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Academic%20and%20creative%20services%20inquiry">Discuss an adult inquiry</a></div></header>
+<section><div class="wrap">
+<h2>Possible collaboration areas</h2>
+<div class="grid">
+<div class="card dg"><b>Academic collaboration</b>Explore interdisciplinary research, educational ideas and ways of sharing knowledge.</div>
+<div class="card dg"><b>Music composition</b>Discuss original composition and creative collaboration, informed by the work of composer and educator Anne Deane Berman.</div>
+<div class="card dg"><b>Music and creative production</b>Discuss production concepts and creative work across sound, media and other forms.</div>
+</div>
+{PILLARS}
+<p>STEM + ARTS + HUMANITIES + KINESTHETICS belong in the same conversation. Each inquiry is considered individually; this page does not promise availability, representation, licensing or production services.</p>
+<p class="small">The link opens your email program. No message is sent until you review and send it. Adults may inquire for themselves; parents and guardians make contact for anyone under 18.</p>
+</div></section>''')
+
+planner_script = '<script src="application-planner.js" defer></script>'
+page("graduate-planner.html","Graduate and professional application planner · DIGIVATIONS COMMUNITIES","A free, browser-only planning workspace for organizing graduate and professional school applications, tasks and user-entered deadlines.",
+'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Browser-only planning tool</p>
+<h1>Graduate and professional application planner.</h1>
+<p class="lead">Organize schools, applications, tasks and deadlines in one editable workspace. Nothing is prefilled with school data or current deadlines.</p>
+<a class="btn" href="#planner">Start planning</a>
+<a class="btn ghost" href="college-guidance.html">Planning guidance</a></div></header>
+<section id="planner"><div class="wrap">
+<h2>Your application plan</h2>
+<p class="note">Your entries stay in this browser tab and are not saved to a server or browser storage. Closing or reloading this page erases your plan unless you export a JSON backup first. You can import the backup later. You can organize up to 250 applications and 200 tasks per application. Do not enter sensitive personal information. Verify every requirement and deadline directly with each program; dates are not automatically checked or guaranteed to be current.</p>
+<div class="planner-tools" aria-label="Plan backup tools">
+<button class="btn" id="export-plan" type="button">Export plan</button>
+<button class="btn ghost planner-ghost" id="import-plan-button" type="button">Import plan</button>
+<input id="import-plan-file" type="file" accept="application/json,.json" hidden>
+<button class="btn ghost planner-ghost" id="clear-plan" type="button">Clear plan</button>
+</div>
+<p id="plan-summary" class="note" role="status" aria-live="polite"></p>
+<p id="planner-status" class="small" role="status" aria-live="polite"></p>
+<form id="application-form">
+<fieldset class="planner-fieldset">
+<legend id="application-form-title">Add a school and application</legend>
+<div class="planner-form-grid">
+<div class="f"><label for="school-name">School name</label><input id="school-name" name="schoolName" type="text" required maxlength="160"></div>
+<div class="f"><label for="program-name">Program or department</label><input id="program-name" name="program" type="text" required maxlength="160"></div>
+<div class="f"><label for="application-type">Application type</label><select id="application-type" name="type"><option value="graduate">Graduate school</option><option value="professional">Professional school</option></select></div>
+<div class="f"><label for="application-status">Application status</label><select id="application-status" name="status"><option value="considering">Considering</option><option value="researching">Researching</option><option value="preparing">Preparing</option><option value="submitted">Submitted</option><option value="waiting">Waiting for a decision</option><option value="decided">Decision received</option></select></div>
+<div class="f"><label for="application-deadline">Deadline you verified with the school</label><input id="application-deadline" name="deadline" type="date"></div>
+<div class="f planner-wide"><label for="application-notes">Notes (avoid sensitive information)</label><textarea id="application-notes" name="notes" maxlength="1000"></textarea></div>
+</div>
+<button class="btn" id="save-application" type="submit">Add application</button>
+<button class="btn ghost planner-ghost" id="cancel-edit" type="button" hidden>Cancel edit</button>
+</fieldset>
+</form>
+<div class="planner-filters">
+<div class="f"><label for="filter-status">Filter by application status</label><select id="filter-status"><option value="all">All statuses</option><option value="considering">Considering</option><option value="researching">Researching</option><option value="preparing">Preparing</option><option value="submitted">Submitted</option><option value="waiting">Waiting for a decision</option><option value="decided">Decision received</option></select></div>
+<div class="f"><label for="filter-type">Filter by application type</label><select id="filter-type"><option value="all">All types</option><option value="graduate">Graduate school</option><option value="professional">Professional school</option></select></div>
+<div class="f"><label for="filter-search">Search schools and programs</label><input id="filter-search" type="search" autocomplete="off"></div>
+</div>
+<div id="application-list" class="application-list" aria-live="polite"></div>
+<p id="empty-plan" class="small">No applications yet. Add one above; no schools or deadlines are preloaded.</p>
+</div></section>
+<section><div class="wrap">
+<h2>About this planner</h2>
+<p>This tool runs entirely in your browser tab. It uses no account, analytics, tracking, external APIs, admissions data or browser storage. Export and import are initiated by you; the exported JSON file may contain private information, so store it securely and only import files you trust.</p>
+<p>It is an organizational aid, not admissions advice. Always check application requirements and deadlines with the institution. DIGIVATIONS COMMUNITIES offers planning conversations for college students and graduate or professional school applicants.</p>
+<p class="small">Adults may <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Graduate%20and%20professional%20planning%20inquiry">contact DIGIVATIONS</a> by email. The link opens your email program; you must review and send the message yourself. For anyone under 18, a parent or guardian must make contact.</p>
+</div></section>''',script=planner_script)
+
+if "sitemap.xml" in BUILD_ONLY:
+    sitemap_pages = (
+        "index.html", "discovery/", "institute.html", "academies-and-camps.html",
+        "xgens.html", "communities.html", "college-guidance.html", "graduate-planner.html",
+        "career-development.html", "innovation-consulting.html", "creative-production.html",
+        "playing-field.html", "schools.html", "about.html",
+    )
+    entries = "\n".join(
+        f"  <url><loc>{BASE_URL + ('/' if path == 'index.html' else '/' + path)}</loc></url>"
+        for path in sitemap_pages
+    )
+    Path("sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + entries + "\n</urlset>\n",
+        encoding="utf-8",
+    )
+if "robots.txt" in BUILD_ONLY:
+    Path("robots.txt").write_text(f"Sitemap: {BASE_URL}/sitemap.xml\n", encoding="utf-8")
 
 print("built")

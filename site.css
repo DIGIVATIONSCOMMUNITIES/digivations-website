@@ -16,6 +16,7 @@ a{color:var(--indigo)}
 h1{font-size:clamp(32px,6vw,52px);line-height:1.1;margin:0 0 18px;font-weight:500}
 .lead{font-size:20px;color:#e7e4f5;max-width:680px;margin:0 0 26px}
 .btn{display:inline-block;background:var(--orange);color:var(--deep);font:700 15px/1 Helvetica,Arial,sans-serif;padding:14px 22px;border-radius:6px;text-decoration:none;border:0;cursor:pointer;margin:4px 8px 4px 0}
+.btn[hidden]{display:none}
 .btn.ghost{background:transparent;color:#fff;border:1px solid var(--orange)}
 section{padding:52px 0;border-bottom:1px solid var(--line)}
 h2{font-size:30px;font-weight:500;margin:0 0 12px;color:var(--indigo)}
@@ -53,3 +54,24 @@ footer .sites{font-weight:600}footer .sites a{text-decoration:underline}
 .bio{margin:18px 0 26px}.bio h3{margin:0 0 8px}.cv{margin:10px 0 0;padding-left:20px}.cv li{margin:0 0 10px;line-height:1.6}
 .bio h4{margin:18px 0 6px;font-size:1.05em}.bio ul{padding-left:20px}.bio li{margin:0 0 8px;line-height:1.6}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.planner-tools,.application-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn.ghost.planner-ghost{color:var(--indigo);border-color:var(--orange)}
+.planner-fieldset{min-width:0;margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.planner-fieldset legend{padding:0 8px;color:var(--indigo);font-size:20px}
+.planner-form-grid,.planner-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 16px}
+.planner-wide{grid-column:1/-1}
+.application-list{display:grid;gap:18px;margin-top:22px}
+.application-card{min-width:0;padding:20px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--orange);border-radius:12px}
+.application-card h3{margin-top:0;overflow-wrap:anywhere}
+.application-program{font-weight:bold}
+.application-card h4{margin-bottom:4px;color:var(--indigo)}
+.task-list{padding-left:22px}
+.task-row{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px}
+.task-toggle{display:flex;align-items:center;gap:8px}
+.task-edit-form,.add-task-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;align-items:end;margin-top:10px}
+.task-edit-form label,.add-task-form label{margin:0}
+.task-edit-form input,.add-task-form input{min-width:0;width:100%;padding:10px;border:1px solid #d3cdbf;border-radius:6px;font:inherit;background:#fff}
+.task-edit-form .btn,.add-task-form .btn{width:max-content;margin:0}
+.task-edit-form .planner-ghost{color:var(--indigo)}
+.planner-tools .btn{margin:0}
+.application-card button{min-height:44px}

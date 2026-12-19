@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graduate and professional application planner · DIGIVATIONS COMMUNITIES</title>
+<meta name="description" content="A free, browser-only planning workspace for organizing graduate and professional school applications, tasks and user-entered deadlines.">
+<link rel="canonical" href="https://digivationsacademies.org/graduate-planner.html">
+<link rel="stylesheet" href="site.css">
+
+</head>
+<body>
+<nav class="topnav" aria-label="Site"><div class="wrap"><a class="brand" href="index.html">DIGI<span>VATIONS</span></a><a class="n" href="index.html">Home</a><a class="n" href="discovery/">Why DIGIVATIONS?</a><a class="n" href="institute.html">Institute</a><a class="n" href="academies-and-camps.html">Academies & camps</a><a class="n" href="xgens.html">XGENS</a><a class="n" href="communities.html">Communities</a><a class="n" href="playing-field.html">Playing Field of Life</a><a class="n" href="schools.html">For schools</a><a class="n" href="about.html">About</a></div></nav>
+<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUNITIES · Browser-only planning tool</p>
+<h1>Graduate and professional application planner.</h1>
+<p class="lead">Organize schools, applications, tasks and deadlines in one editable workspace. Nothing is prefilled with school data or current deadlines.</p>
+<a class="btn" href="#planner">Start planning</a>
+<a class="btn ghost" href="college-guidance.html">Planning guidance</a></div></header>
+<section id="planner"><div class="wrap">
+<h2>Your application plan</h2>
+<p class="note">Your entries stay in this browser tab and are not saved to a server or browser storage. Closing or reloading this page erases your plan unless you export a JSON backup first. You can import the backup later. You can organize up to 250 applications and 200 tasks per application. Do not enter sensitive personal information. Verify every requirement and deadline directly with each program; dates are not automatically checked or guaranteed to be current.</p>
+<div class="planner-tools" aria-label="Plan backup tools">
+<button class="btn" id="export-plan" type="button">Export plan</button>
+<button class="btn ghost planner-ghost" id="import-plan-button" type="button">Import plan</button>
+<input id="import-plan-file" type="file" accept="application/json,.json" hidden>
+<button class="btn ghost planner-ghost" id="clear-plan" type="button">Clear plan</button>
+</div>
+<p id="plan-summary" class="note" role="status" aria-live="polite"></p>
+<p id="planner-status" class="small" role="status" aria-live="polite"></p>
+<form id="application-form">
+<fieldset class="planner-fieldset">
+<legend id="application-form-title">Add a school and application</legend>
+<div class="planner-form-grid">
+<div class="f"><label for="school-name">School name</label><input id="school-name" name="schoolName" type="text" required maxlength="160"></div>
+<div class="f"><label for="program-name">Program or department</label><input id="program-name" name="program" type="text" required maxlength="160"></div>
+<div class="f"><label for="application-type">Application type</label><select id="application-type" name="type"><option value="graduate">Graduate school</option><option value="professional">Professional school</option></select></div>
+<div class="f"><label for="application-status">Application status</label><select id="application-status" name="status"><option value="considering">Considering</option><option value="researching">Researching</option><option value="preparing">Preparing</option><option value="submitted">Submitted</option><option value="waiting">Waiting for a decision</option><option value="decided">Decision received</option></select></div>
+<div class="f"><label for="application-deadline">Deadline you verified with the school</label><input id="application-deadline" name="deadline" type="date"></div>
+<div class="f planner-wide"><label for="application-notes">Notes (avoid sensitive information)</label><textarea id="application-notes" name="notes" maxlength="1000"></textarea></div>
+</div>
+<button class="btn" id="save-application" type="submit">Add application</button>
+<button class="btn ghost planner-ghost" id="cancel-edit" type="button" hidden>Cancel edit</button>
+</fieldset>
+</form>
+<div class="planner-filters">
+<div class="f"><label for="filter-status">Filter by application status</label><select id="filter-status"><option value="all">All statuses</option><option value="considering">Considering</option><option value="researching">Researching</option><option value="preparing">Preparing</option><option value="submitted">Submitted</option><option value="waiting">Waiting for a decision</option><option value="decided">Decision received</option></select></div>
+<div class="f"><label for="filter-type">Filter by application type</label><select id="filter-type"><option value="all">All types</option><option value="graduate">Graduate school</option><option value="professional">Professional school</option></select></div>
+<div class="f"><label for="filter-search">Search schools and programs</label><input id="filter-search" type="search" autocomplete="off"></div>
+</div>
+<div id="application-list" class="application-list" aria-live="polite"></div>
+<p id="empty-plan" class="small">No applications yet. Add one above; no schools or deadlines are preloaded.</p>
+</div></section>
+<section><div class="wrap">
+<h2>About this planner</h2>
+<p>This tool runs entirely in your browser tab. It uses no account, analytics, tracking, external APIs, admissions data or browser storage. Export and import are initiated by you; the exported JSON file may contain private information, so store it securely and only import files you trust.</p>
+<p>It is an organizational aid, not admissions advice. Always check application requirements and deadlines with the institution. DIGIVATIONS COMMUNITIES offers planning conversations for college students and graduate or professional school applicants.</p>
+<p class="small">Adults may <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=Graduate%20and%20professional%20planning%20inquiry">contact DIGIVATIONS</a> by email. The link opens your email program; you must review and send the message yourself. For anyone under 18, a parent or guardian must make contact.</p>
+</div></section>
+<footer><div class="wrap">
+<p class="sites">Our other websites: <a href="https://xgens.org" target="_blank" rel="noopener">XGENS.org</a> · <a href="https://digivationsxgens.org" target="_blank" rel="noopener">DIGIVATIONSXGENS.org</a> · <a href="https://digivationscommunities.org" target="_blank" rel="noopener">DIGIVATIONSCOMMUNITIES.org</a> · <a href="https://digivationsacademiesandcamps.org" target="_blank" rel="noopener">DIGIVATIONSACADEMIESANDCAMPS.org</a></p>
+<p>DIGIVATIONS XGENS COMMUNITIES · 757 Warren Road, Suite 4988, Ithaca, NY 14850 · <a href="mailto:Dr.Steve@DIGIVATIONSXGENS.org">Dr.Steve@DIGIVATIONSXGENS.org</a></p>
+<p>DIGIVATIONS is a NASA award-winning 501(c)(3) education nonprofit. We correspond about youth programmes only with parents, guardians, educators and organisations, never directly with students.</p>
+<p>Copyright © 2026 DIGIVATIONS XGENS COMMUNITIES. DIGIVATIONS is a trademark of Steven Lee Berman. All rights reserved.</p>
+</div></footer>
+<script src="application-planner.js" defer></script>
+</body>
+</html>
