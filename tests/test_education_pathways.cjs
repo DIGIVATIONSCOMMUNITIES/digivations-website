@@ -1,6 +1,6 @@
 const test=require("node:test"),assert=require("node:assert/strict");
 const {pathways,rows,csv}=require("../education-pathways.js");
-test("six distinct pathways, each six planning topics",()=>{assert.deepEqual(Object.keys(pathways),["college","homeschool","modelun","middle","high","trades"]);for(const p of Object.values(pathways))assert.equal(p[1].length,6);});
+test("all distinct pathways, each six planning topics",()=>{assert.deepEqual(Object.keys(pathways),["college", "homeschool", "modelun", "middle", "high", "trades", "premed", "preveterinary", "nursing-education", "engineering-education", "prelaw", "finance-education", "civic-law-education", "environment-community-education"]);for(const p of Object.values(pathways))assert.equal(p[1].length,6);});
 test("custom notes and next steps exported without changing other pathways",()=>{const n=Array.from({length:6},()=>["","",""]);n[0]=["Compare public and private","Meet counselor","Spring"];const r=rows("high",n);assert.deepEqual(r[1].slice(2),n[0]);assert.match(csv(r),/Meet counselor/);assert.equal(rows("trades",Array.from({length:6},()=>["","",""]))[1][2],"");});
 test("formula-safe Excel CSV",()=>{assert.match(csv([["=1+1"," +1","@X","-4"]]),/"'=1\+1","' \+1","'@X","'-4"/);assert.match(csv([['a,"b"']]),/"a,""b"""/);});
 test("invalid pathway, notes, size rejected",()=>{assert.throws(()=>rows("__proto__",[]));assert.throws(()=>rows("college",[]));assert.throws(()=>rows("college",Array.from({length:6},()=>["x".repeat(2001),"",""])));});
