@@ -1,4 +1,5 @@
 import os
+import hashlib
 from pathlib import Path
 import importlib.util
 _media_spec = importlib.util.spec_from_file_location("digi_media_giving", Path(__file__).resolve().with_name("media_giving.py"))
@@ -44,6 +45,18 @@ SERVICE_CONTEXT = {
 def page(fn,title,desc,body,extra_head="",script=""):
     if fn in PROTECTED_PAGES or fn not in BUILD_ONLY:
         return
+    # The four expanded planning pages and their scripts must stay in sync
+    # even when a returning visitor has the previous scripts in browser cache.
+    cache_versioned = {
+        "career-development.html": "professional-pathways.js",
+        "innovation-consulting.html": "professional-pathways.js",
+        "college-guidance.html": "education-pathways.js",
+        "graduate-planner.html": "applicant-profile.js",
+    }
+    if fn in cache_versioned:
+        name = cache_versioned[fn]
+        digest = hashlib.sha256(Path(__file__).resolve().with_name(name).read_bytes()).hexdigest()[:16]
+        script = script.replace(f'src="{name}"', f'src="{name}?v={digest}"')
     if fn in SERVICE_CONTEXT:
         anchor, label = SERVICE_CONTEXT[fn]
         contextual = f'<div class="wrap"><p class="small" aria-label="Service pathway"><a href="communities.html#services">Architecture of Discovery™ 360° services</a> · <a href="communities.html#{anchor}">{label}</a></p></div>'
