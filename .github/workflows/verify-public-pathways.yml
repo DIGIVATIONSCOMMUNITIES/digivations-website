@@ -1,0 +1,110 @@
+name: Verify cumulative public pathways (review only)
+on:
+  push:
+    branches: ['review/public-pathways-20dec']
+    paths: ['.github/workflows/verify-public-pathways.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - name: Verify exact approved files and unchanged public baseline
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin https://github.com/DIGIVATIONSCOMMUNITIES/digivations-website.git
+          git fetch --quiet --depth=10 origin "$EXPECTED_HEAD"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git merge-base --is-ancestor 8308b81c47dcd38b201404ab4207e45dde9e46d3 HEAD
+          git diff --name-only 8308b81c47dcd38b201404ab4207e45dde9e46d3 HEAD | sort > /tmp/digi-actual
+          cat > /tmp/digi-expected <<'FILES'
+          .github/workflows/verify-public-pathways.yml
+          applicant-profile.js
+          build.py
+          career-development.html
+          college-guidance.html
+          education-pathways.js
+          graduate-planner.html
+          innovation-consulting.html
+          professional-pathways.js
+          tests/test_education_pathways.cjs
+          tests/test_integrated_pathways.cjs
+          tests/test_professional_pathways.cjs
+          FILES
+          diff -u /tmp/digi-expected /tmp/digi-actual
+          sha256sum -c <<'HASHES'
+          b3869f22affe4cebf3986bcbcdb7f6e6d20c820e9711b07646ad2403e6207c63  applicant-profile.js
+          e905549d5ae066898d0726f13d79cd1ba169240c7a2401a1ff552864f95e75c9  build.py
+          4c964a11f0dd4bacb4312c44b6497a1b07ddf6c31f4d98d91c889475d90687c1  career-development.html
+          6561de34089bdf462959cc431b18924563263330ae9449c723031c4e65bf612b  college-guidance.html
+          b336ff91d831e2a3adbcd6ff296989bcb0022c7ffe94f75fb12e2f65d4811b60  education-pathways.js
+          e52f58d341fdace09c0bb994269de63d6d29662f6af49c8473e9a25bcfacca47  graduate-planner.html
+          6e26cd00b99b48782de2f943547882e13ab089a88ecddbc0d94a90c1f3f5acbd  innovation-consulting.html
+          b566b1c65ccbe0967b1aa758c21ac6d6e8ece98bff90744fa888b16e6e9e50f0  professional-pathways.js
+          0df04953d7566d489fa9bd4f958ae02d458df40401cf15d56af0e561e19f7ae6  tests/test_education_pathways.cjs
+          adf7dce607d65c5c8f84884bfdd0893e771ff44f1464e9962f826832e7915b77  tests/test_integrated_pathways.cjs
+          b4b37e4fcd2a47c718cbeaa63779b3e53d3b9fa6bad51af8d1f685a4a546ad6e  tests/test_professional_pathways.cjs
+          HASHES
+      - name: Public website regression tests
+        run: |
+          set -eu
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+          node --test tests/*.cjs
+          DIGI_BUILD_ONLY=career-development.html,college-guidance.html,graduate-planner.html,innovation-consulting.html python3 build.py
+          git diff --exit-code
+      - name: Install ephemeral Chromium test tooling
+        run: |
+          python3 -m venv "$RUNNER_TEMP/digi-browser"
+          "$RUNNER_TEMP/digi-browser/bin/pip" install --disable-pip-version-check playwright==1.51.0
+          "$RUNNER_TEMP/digi-browser/bin/python" -m playwright install chromium
+      - name: Test synthetic local worksheets at phone and desktop widths
+        run: |
+          "$RUNNER_TEMP/digi-browser/bin/python" - <<'PYTEST'
+          from pathlib import Path
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+          from threading import Thread
+          from playwright.sync_api import sync_playwright
+          root=Path('.').resolve()
+          class Quiet(SimpleHTTPRequestHandler):
+           def log_message(self,*args):pass
+          s=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=root));Thread(target=s.serve_forever,daemon=True).start()
+          origin=f'http://127.0.0.1:{s.server_port}'
+          with sync_playwright() as p:
+           browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
+           for viewport in ({'width':390,'height':844},{'width':1280,'height':900}):
+            context=browser.new_context(viewport=viewport,accept_downloads=True)
+            blocked=[];errors=[]
+            def guard(route):
+             if route.request.url.startswith(origin+'/') or route.request.url.startswith('blob:'):route.continue_()
+             else:blocked.append(route.request.url);route.abort()
+            context.route('**/*',guard)
+            page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+            for name,select,opts,export,rows in [
+              ('career-development','#professional-pathway-choice',['human-medicine','veterinary','nursing','materials','law-ip','constitutional-law','human-rights'],'#professional-export','#professional-pathway-rows'),
+              ('innovation-consulting','#professional-pathway-choice',['health-systems','animal-health','eng-industry','legal-industry','rights-organizations'],'#professional-export','#professional-pathway-rows'),
+              ('college-guidance','#pathway-choice',['premed','preveterinary','engineering-education','civic-law-education'],'#pathway-export','#pathway-rows')]:
+             page.goto(origin+'/'+name+'.html')
+             for option in opts:
+              page.locator(select).select_option(option)
+              assert len(page.locator(rows).inner_text())>40, option
+              with page.expect_download() as dl:page.locator(export).click()
+              assert Path(dl.value.path()).stat().st_size>100
+             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth+1'), (name,viewport)
+             print('PASS',viewport['width'],name,len(opts),'pathway exports')
+            page.goto(origin+'/graduate-planner.html')
+            assert page.locator('#profile-fields input, #profile-fields select, #profile-fields textarea').count()>10
+            with page.expect_download() as dl: page.locator('#profile-template').click()
+            assert Path(dl.value.path()).stat().st_size>100
+            print('PASS',viewport['width'],'graduate profile template')
+            assert not errors,errors
+            assert not blocked,blocked
+            context.close()
+           browser.close()
+          s.shutdown()
+          PYTEST
