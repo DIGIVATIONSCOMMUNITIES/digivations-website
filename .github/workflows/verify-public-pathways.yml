@@ -78,33 +78,39 @@ jobs:
           with sync_playwright() as p:
            browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
            for viewport in ({'width':390,'height':844},{'width':1280,'height':900}):
-            context=browser.new_context(viewport=viewport,accept_downloads=True)
-            blocked=[];errors=[]
-            def guard(route):
-             if route.request.url.startswith(origin+'/') or route.request.url.startswith('blob:'):route.continue_()
-             else:blocked.append(route.request.url);route.abort()
-            context.route('**/*',guard)
-            page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
-            for name,select,opts,export,rows in [
-              ('career-development','#professional-pathway-choice',['human-medicine','veterinary','nursing','materials','law-ip','constitutional-law','human-rights'],'#professional-export','#professional-pathway-rows'),
-              ('innovation-consulting','#professional-pathway-choice',['health-systems','animal-health','eng-industry','legal-industry','rights-organizations'],'#professional-export','#professional-pathway-rows'),
-              ('college-guidance','#pathway-choice',['premed','preveterinary','engineering-education','civic-law-education'],'#pathway-export','#pathway-rows')]:
-             page.goto(origin+'/'+name+'.html')
+            for name,select,opts,export,rows,status in [
+              ('career-development','#professional-pathway-choice',['human-medicine','veterinary','nursing','materials','law-ip','constitutional-law','human-rights'],'#professional-export','#professional-pathway-rows','#professional-status'),
+              ('innovation-consulting','#professional-pathway-choice',['health-systems','animal-health','eng-industry','legal-industry','rights-organizations'],'#professional-export','#professional-pathway-rows','#professional-status'),
+              ('college-guidance','#pathway-choice',['premed','preveterinary','engineering-education','civic-law-education'],'#pathway-export','#pathway-rows','#pathway-status'),
+              ('graduate-planner',None,[None],'#profile-template','#profile-fields','#profile-status')]:
              for option in opts:
-              page.locator(select).select_option(option)
-              assert len(page.locator(rows).inner_text())>40, option
-              with page.expect_download() as dl:page.locator(export).click()
-              assert Path(dl.value.path()).stat().st_size>100
-             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth+1'), (name,viewport)
-             print('PASS',viewport['width'],name,len(opts),'pathway exports')
-            page.goto(origin+'/graduate-planner.html')
-            assert page.locator('#profile-fields input, #profile-fields select, #profile-fields textarea').count()>10
-            with page.expect_download() as dl: page.locator('#profile-template').click()
-            assert Path(dl.value.path()).stat().st_size>100
-            print('PASS',viewport['width'],'graduate profile template')
-            assert not errors,errors
-            assert not blocked,blocked
-            context.close()
+              context=browser.new_context(viewport=viewport,accept_downloads=True)
+              blocked=[];errors=[]
+              def guard(route):
+               if route.request.url.startswith(origin+'/') or route.request.url.startswith('blob:'):route.continue_()
+               else:blocked.append(route.request.url);route.abort()
+              context.route('**/*',guard)
+              page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+              try:
+               page.goto(origin+'/'+name+'.html',wait_until='load')
+               if option:
+                page.locator(select).select_option(option)
+                assert len(page.locator(rows).inner_text())>40,option
+                page.locator(rows+' textarea').first.fill('Synthetic worksheet test')
+               else:
+                assert page.locator('#profile-fields input, #profile-fields select, #profile-fields textarea').count()>10
+               assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth+1'),(name,viewport)
+               with page.expect_download(timeout=8000) as dl:page.locator(export).click(timeout=5000)
+               blob=Path(dl.value.path()).read_bytes()
+               assert len(blob)>100
+               if option:assert b'Synthetic worksheet test' in blob
+               assert not errors,errors
+               assert not blocked,blocked
+               print('PASS',viewport['width'],name,option,dl.value.suggested_filename,flush=True)
+              except Exception:
+               print('FAIL',viewport['width'],name,option,'status:',page.locator(status).inner_text(timeout=2000),'page errors:',errors,'blocked:',blocked,flush=True)
+               raise
+              finally:context.close()
            browser.close()
           s.shutdown()
           PYTEST
