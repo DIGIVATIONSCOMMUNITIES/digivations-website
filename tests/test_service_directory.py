@@ -39,10 +39,26 @@ def read(name):
     return (ROOT/name).read_text(encoding="utf8")
 
 class DirectoryTests(unittest.TestCase):
-    def test_home_has_two_audience_entries_and_prominent_poster(self):
+    def test_home_has_audience_entries_and_prominent_poster(self):
         home=read("index.html")
-        hero=home.split('<header class="hero">',1)[1].split("</header>",1)[0]
-        self.assertEqual(Document(hero).links, ["#families-schools","#architecture-services"])
+        hero=home.split('<header class="hero audience-hero">',1)[1].split("</header>",1)[0]
+        self.assertEqual(Document(hero).links, ["#kids","#teens","#families-schools","schools.html","#college-university","#graduate-professional","#career-talent","#institutions-industry","#lifelong-development","media-center.html","giving-center.html","#architecture-services"])
+        for link in Document(hero).links:
+            path, _, anchor = link.partition("#")
+            if path:
+                self.assertTrue((ROOT/path).is_file(),link)
+            if anchor:
+                self.assertIn(anchor,Document(read(path) if path else home).ids,link)
+        for image in ("finger-lakes-gorge.webp","finger-lakes-cascade.webp"):
+            self.assertIn(image,hero)
+            self.assertTrue((ROOT/image).is_file())
+        self.assertIn('aria-label="Explore DIGIVATIONS by audience"',hero)
+        self.assertEqual(hero.count('class="audience-card '),8)
+        self.assertIn("Ages 9–14",hero)
+        self.assertIn("Ages 13–18",hero)
+        self.assertIn("Youth enquiries and registration are handled through parents",home)
+        self.assertNotIn("<video",hero)
+        self.assertIn("repeat(2,minmax(0,1fr))",read("site.css"))
         self.assertLess(home.index('class="poster"'),home.index('id="architecture-services"'))
         self.assertIn("summer-2027-approved-full.png",home)
         self.assertIn("https://digivationsacademiesandcamps.org",home)
