@@ -10,6 +10,7 @@ _metrics_module = importlib.util.module_from_spec(_metrics_spec)
 _metrics_spec.loader.exec_module(_metrics_module)
 _metrics_tag, _ = _metrics_module.script_tag()
 page_specs = _media_module.page_specs
+donation_ctas = _media_module.donation_ctas
 STEVEN_SITE = _media_module.STEVEN_SITE
 SOUNDQUEST_SITE = _media_module.SOUNDQUEST_SITE
 
@@ -144,8 +145,9 @@ f'''<header class="hero audience-hero"><div class="wrap">
 </div>
 <div class="audience-extra">
 <a href="#lifelong-development">Human flourishing</a>
-<a href="media-center.html">Books, media &amp; newsletter</a>
-<a href="giving-center.html">Nonprofit giving</a>
+<a href="media-center.html">Media Center &amp; Substack</a>
+<a href="media-center.html#membership">Membership</a>
+<a href="giving-center.html">Donate</a>
 <a href="#architecture-services">All 360° services</a>
 </div>
 </nav>
@@ -195,8 +197,9 @@ f'''<header class="hero audience-hero"><div class="wrap">
 <section id="media-resources"><div class="wrap">
 <h2>Media, Knowledge &amp; Nonprofit Support</h2>
 <div class="grid">
-<article class="card dg"><h3>Media &amp; Knowledge</h3><p>Planned organizational publication, newsletter, books, podcasts and interviews.</p><a class="more" href="media-center.html">Media &amp; Knowledge Center →</a><p class="small"><a href="{STEVEN_SITE}">StevenLeeBerman.org</a> · <a href="{SOUNDQUEST_SITE}">Anne’s SoundQuest Studio</a></p></article>
-<article class="card pfc"><h3>Giving Center</h3><p>Proposed designated educational funds and sponsorship inquiries; charitable giving is separate from subscriptions and tuition.</p><a class="more" href="giving-center.html">Explore the Giving Center →</a></article>
+<article class="card dg"><h3>Media &amp; Knowledge</h3><p>Explore Substack, books, and planned organizational media, podcasts and interviews.</p><a class="more" href="media-center.html">Media &amp; Knowledge Center →</a><p class="small"><a href="{STEVEN_SITE}">StevenLeeBerman.org</a> · <a href="{SOUNDQUEST_SITE}">Anne’s SoundQuest Studio</a></p></article>
+<article class="card dg"><h3>Membership</h3><p>Explore planned General, Professional and Institutional &amp; Leadership community memberships.</p><a class="more" href="media-center.html#membership">Explore membership →</a></article>
+<article class="card pfc"><h3>Giving Center</h3><p>Support our NASA award-winning nonprofit educational mission. Charitable gifts are separate from subscriptions, memberships and tuition.</p><p>{donation_ctas()}</p><a class="more" href="giving-center.html">Explore the Giving Center →</a></article>
 </div>
 </div></section>''')
 
