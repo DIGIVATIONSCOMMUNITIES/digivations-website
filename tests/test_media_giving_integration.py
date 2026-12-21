@@ -39,7 +39,7 @@ class Document(HTMLParser):
         if "id" in attrs:
             self.ids.append(attrs["id"])
         if tag == "link" and attrs.get("rel") == "stylesheet":
-            assert attrs["href"] in ("site.css", "site.css?v=audience-20261221")
+            assert attrs["href"] in ("site.css", "site.css?v=audience-20261221-youth")
     def handle_data(self, data):
         self.texts.append(data)
 
