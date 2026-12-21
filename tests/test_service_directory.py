@@ -42,8 +42,10 @@ class DirectoryTests(unittest.TestCase):
     def test_home_has_audience_entries_and_prominent_poster(self):
         home=read("index.html")
         hero=home.split('<header class="hero audience-hero">',1)[1].split("</header>",1)[0]
-        self.assertEqual(Document(hero).links, ["#kids","#teens","#families-schools","schools.html","#college-university","#graduate-professional","#career-talent","#institutions-industry","#lifelong-development","media-center.html","media-center.html#membership","giving-center.html","#architecture-services"])
+        self.assertEqual(Document(hero).links, ["media-center.html","https://drstevenleeberman.substack.com/","media-center.html#membership","giving-center.html","#kids","#teens","#families-schools","schools.html","#college-university","#graduate-professional","#career-talent","#institutions-industry","#lifelong-development","#architecture-services"])
         for link in Document(hero).links:
+            if link == "https://drstevenleeberman.substack.com/":
+                continue
             path, _, anchor = link.partition("#")
             if path:
                 self.assertTrue((ROOT/path).is_file(),link)
@@ -67,6 +69,20 @@ class DirectoryTests(unittest.TestCase):
         self.assertIn("https://digivationsacademiesandcamps.org",home)
         self.assertLess(home.index('id="families-schools"'),home.index('id="architecture-services"'))
         self.assertLess(home.index('id="architecture-services"'),home.index('id="media-resources"'))
+
+    def test_engagement_first_screen_and_top_navigation(self):
+        home=read("index.html")
+        self.assertLess(home.index('class="engagement-nav"'),home.index('class="audience-directory"'))
+        for name in ("index.html","media-center.html","giving-center.html"):
+            nav=read(name).split('<nav class="topnav',1)[1].split('</nav>',1)[0]
+            links=Document(nav).links
+            self.assertEqual(links[1:5],["index.html","media-center.html","media-center.html#membership","giving-center.html"])
+        engagement=home.split('<nav class="engagement-nav"',1)[1].split('</nav>',1)[0]
+        for label in ("Media &amp; Publications","Read our Substack","Become a Member","Support Our Mission"):
+            self.assertIn(label,engagement)
+        self.assertNotIn("buy.stripe.com",engagement)
+        self.assertNotIn("givebutter.com",engagement)
+        self.assertIn("grid-template-columns:repeat(2,minmax(0,1fr))",read("site.css"))
 
     def test_shared_audience_categories_and_direct_destinations(self):
         for name in ("index.html","communities.html"):
