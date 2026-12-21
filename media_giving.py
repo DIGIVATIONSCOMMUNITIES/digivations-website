@@ -21,6 +21,7 @@ FUNDS = (
 MEDIA_ROUTE = 'media-center.html'
 GIVING_ROUTE = 'giving-center.html'
 STEVEN_SITE = 'https://stevenleeberman.org/'
+SUBSTACK_SITE = 'https://drstevenleeberman.substack.com/'
 SOUNDQUEST_SITE = 'https://www.digivationsacademiesandcamps.org/innovativemusic.html'
 
 INQUIRY = 'mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject='
@@ -57,7 +58,8 @@ def render_media_body():
                  'The Architecture of Discovery™: a 360° perspective on education, innovation, creativity and human flourishing.') + f'''
 <main id="main-content" class="wrap">
 <section aria-labelledby="publication-title"><h2 id="publication-title">Organizational publication</h2>
-<p class="note">The DIGIVATIONS organizational Substack, newsletter, podcast and video interviews are planned. No episodes or subscriptions are available here yet.</p>
+<p class="note">Explore the founder’s Substack publication. The DIGIVATIONS organizational newsletter, podcast, video interviews and paid subscription plans are in development.</p>
+<p><a class="btn" href="{SUBSTACK_SITE}" data-metrics-event="newsletter_link_click" rel="noreferrer">Visit Dr. Steven Lee Berman on Substack</a></p>
 <div class="grid">
 {_card('Free newsletter', 'Planned Human Flourishing and Architecting Innovation editorial coverage, educational articles, program news and community perspectives.')}
 {_card('Paid nonprofit subscriptions', 'Planned monthly and annual Reader, Practitioner and Founding Supporter options. Names, benefits and prices remain subject to review.')}
