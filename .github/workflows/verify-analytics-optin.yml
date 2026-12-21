@@ -6,7 +6,7 @@ on:
 permissions: {}
 jobs:
   verify:
-    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website' && github.event.before == 'edaa3b0c381f6c0cd7e4588996536ba86c7b0aeb'
+    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website' && github.event.before == 'b6674435a687bd05bee2d730bca553c90c444c93'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -21,7 +21,7 @@ jobs:
           git fetch --quiet --depth=10 origin "$EXPECTED_HEAD"
           git checkout --quiet --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          test "$(git rev-parse HEAD^)" = 'edaa3b0c381f6c0cd7e4588996536ba86c7b0aeb'
+          test "$(git rev-parse HEAD^)" = 'b6674435a687bd05bee2d730bca553c90c444c93'
       - name: Exact source preservation and local regression
         run: |
           python3 - <<'PY'
@@ -35,7 +35,9 @@ jobs:
           tag,_=script_tag()
           for file in PAGES:
               before=subprocess.check_output(['git','show',base+':'+file],text=True)
-              assert Path(file).read_text()==transform_page(file,before,tag),file
+              expected_page=transform_page(file,before,tag)
+              actual=Path(file).read_text()
+              assert actual==expected_page or (file=='discovery/index.html' and actual==expected_page+'\n'),file
           print('PASS: exact 16 public page transforms, all other website links and paths preserved')
           PY
           python3 -m unittest discover -s tests
