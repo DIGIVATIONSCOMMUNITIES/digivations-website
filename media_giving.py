@@ -24,6 +24,7 @@ STEVEN_SITE = 'https://stevenleeberman.org/'
 SOUNDQUEST_SITE = 'https://www.digivationsacademiesandcamps.org/innovativemusic.html'
 
 INQUIRY = 'mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject='
+ORGANIZATIONAL_INQUIRY = 'mailto:DIGIVATIONSCOMMUNITIES@gmail.com?subject='
 
 def related_platforms():
     return f'''<section aria-labelledby="related-platforms"><h2 id="related-platforms">Explore related work</h2>
@@ -63,7 +64,8 @@ def render_media_body():
 {_card('Podcast, video & interviews', 'Planned conversations and accessible transcripts featuring educators, artists, scientists and innovators.')}
 </div>
 <p><a href="{INQUIRY}DIGIVATIONS%20media%20guest%20or%20interview%20inquiry">Guest and interview inquiries</a> · <a href="{INQUIRY}DIGIVATIONS%20media%20sponsorship%20inquiry">Sponsorship inquiries</a></p>
-<p class="small">Adults may inquire by email. Review and send the message yourself; no subscription or payment is created.</p>
+<p><a class="btn" href="{ORGANIZATIONAL_INQUIRY}DIGIVATIONS%20newsletter%20interest">Ask about the newsletter</a> · <a href="{ORGANIZATIONAL_INQUIRY}DIGIVATIONS%20organizational%20media%20inquiry">Organizational media inquiries</a></p>
+<p class="small">Adults may inquire by email. The newsletter inquiry opens your own email application; review and send the message yourself. It does not subscribe you to a list or create a payment. Please do not include confidential information.</p>
 </section>
 <section aria-labelledby="topics-title"><h2 id="topics-title">Editorial focus</h2><div class="grid">{''.join(_card(*t) for t in topics)}</div></section>
 <section id="publications" aria-labelledby="publications-title"><h2 id="publications-title">Books, journals & educational resources</h2>

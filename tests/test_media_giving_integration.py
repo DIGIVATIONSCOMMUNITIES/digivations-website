@@ -115,6 +115,15 @@ class MediaTests(unittest.TestCase):
         self.assertIn("No unpublished manuscripts",media)
         self.assertIn("not automatically charitable gifts",media)
 
+    def test_organizational_email_contact(self):
+        media = Document(ROOT/"media-center.html")
+        self.assertIn("mailto:DIGIVATIONSCOMMUNITIES@gmail.com?subject=DIGIVATIONS%20newsletter%20interest", media.links)
+        self.assertIn("mailto:DIGIVATIONSCOMMUNITIES@gmail.com?subject=DIGIVATIONS%20organizational%20media%20inquiry", media.links)
+        self.assertIn("mailto:Dr.Steve@DIGIVATIONSXGENS.org?subject=DIGIVATIONS%20media%20guest%20or%20interview%20inquiry", media.links)
+        self.assertIn("It does not subscribe you to a list or create a payment", " ".join(media.texts))
+        self.assertNotIn("form", media.tags)
+        self.assertFalse(any("DIGIVATIONSCOMMUNITIES@gmail.com" in link for link in Document(ROOT/"giving-center.html").links))
+
     def test_sitemap(self):
         urls={node.text for node in ElementTree.parse(ROOT/"sitemap.xml").iter()
               if node.tag.endswith("}loc")}
