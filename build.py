@@ -77,7 +77,7 @@ def page(fn,title,desc,body,extra_head="",script=""):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {canonical}
-<link rel="stylesheet" href="site.css{"?v=audience-20261221" if fn=="index.html" else ""}">
+<link rel="stylesheet" href="site.css{"?v=audience-20261221-youth" if fn=="index.html" else ""}">
 {extra_head}
 </head>
 <body>
@@ -127,7 +127,7 @@ f'''<header class="hero audience-hero"><div class="wrap">
 <div class="audience-group">
 <h3>Young learners, families &amp; schools</h3>
 <div class="audience-grid">
-<a class="audience-card kids" href="#kids"><strong>Kids</strong><span>Ages 9–14 · Camps &amp; discovery</span><span class="audience-arrow" aria-hidden="true">→</span></a>
+<a class="audience-card kids" href="#kids"><strong>Youth</strong><span>Ages 9–14 · Camps &amp; discovery</span><span class="audience-arrow" aria-hidden="true">→</span></a>
 <a class="audience-card teens" href="#teens"><strong>Teens</strong><span>Ages 13–18 · Academies &amp; Model UN</span><span class="audience-arrow" aria-hidden="true">→</span></a>
 <a class="audience-card parents" href="#families-schools"><strong>Parents &amp; guardians</strong><span>Programmes, guidance &amp; registration</span><span class="audience-arrow" aria-hidden="true">→</span></a>
 <a class="audience-card schools" href="schools.html"><strong>Educators &amp; schools</strong><span>Curriculum, school programmes &amp; training</span><span class="audience-arrow" aria-hidden="true">→</span></a>
@@ -169,7 +169,7 @@ f'''<header class="hero audience-hero"><div class="wrap">
 <section id="families-schools"><div class="wrap">
 <h2>For families, schools &amp; young learners</h2>
 <div class="youth-pathways">
-<article class="card dg" id="kids"><h3>Kids · Ages 9–14</h3><p>Explore, imagine and make: summer camps, creative science, storytelling and hands-on discoveries.</p><a class="more" href="academies-and-camps.html">Explore camps and academies →</a></article>
+<article class="card dg" id="kids"><h3>Youth · Ages 9–14</h3><p>Explore, imagine and make: summer camps, creative science, storytelling and hands-on discoveries.</p><a class="more" href="academies-and-camps.html">Explore camps and academies →</a></article>
 <article class="card dg" id="teens"><h3>Teens · Ages 13–18</h3><p>Build projects, explore future interests, experience pre-collegiate learning and develop global leadership.</p><a class="more" href="academies-and-camps.html">Explore teen academies →</a><a class="more" href="xgens.html">Explore Model UN and XGENS →</a><a class="more" href="college-guidance.html#education-pathways">Explore education pathways →</a></article>
 </div>
 <p class="small">Youth enquiries and registration are handled through parents, guardians, educators or organisations.</p>
