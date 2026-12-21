@@ -39,7 +39,7 @@ class Document(HTMLParser):
         if "id" in attrs:
             self.ids.append(attrs["id"])
         if tag == "link" and attrs.get("rel") == "stylesheet":
-            assert attrs["href"] in ("site.css", "site.css?v=audience-20261221-youth")
+            assert attrs["href"] in ("site.css", "site.css?v=audience-20261221-youth", "site.css?v=media-membership-20261221")
     def handle_data(self, data):
         self.texts.append(data)
 
@@ -136,6 +136,11 @@ class MediaTests(unittest.TestCase):
             self.assertIn(phrase, media)
 
     def test_substack_external_link_is_scoped_and_measured(self):
+        home = Document(ROOT/"index.html")
+        home_substack = [a for a in home.anchors if a.get("href") == SUBSTACK]
+        self.assertEqual(len(home_substack),1)
+        self.assertEqual(home_substack[0].get("data-metrics-event"),"newsletter_link_click")
+        self.assertEqual(home_substack[0].get("rel"),"noreferrer")
         media = Document(ROOT/"media-center.html")
         anchors = [a for a in media.anchors if a.get("href") == SUBSTACK]
         self.assertEqual(len(anchors),1)

@@ -13,6 +13,7 @@ page_specs = _media_module.page_specs
 donation_ctas = _media_module.donation_ctas
 STEVEN_SITE = _media_module.STEVEN_SITE
 SOUNDQUEST_SITE = _media_module.SOUNDQUEST_SITE
+SUBSTACK_SITE = _media_module.SUBSTACK_SITE
 
 REQUESTED_PAGES = {
     item.strip() for item in os.environ.get("DIGI_BUILD_ONLY", "").split(",") if item.strip()
@@ -69,7 +70,10 @@ def page(fn,title,desc,body,extra_head="",script=""):
     canonical = f'<link rel="canonical" href="{BASE_URL}/{"" if fn == "index.html" else fn}">' if fn in CANONICAL_PAGES else ""
     footer_links = SITE_LINKS if fn in CANONICAL_PAGES else ""
     staff_link = ' · <a href="staff.html">Staff</a>' if fn in {"index.html", "communities.html"} else ""
-    nav="".join(f'<a class="n" href="{h}"{" aria-current=\"page\"" if h==fn else ""}>{l}</a>' for h,l in NAV)
+    priority_pages = {"index.html", "media-center.html", "giving-center.html"}
+    priority_nav = [("media-center.html", "Media &amp; Publications"), ("media-center.html#membership", "Membership"), ("giving-center.html", "Support Our Mission")]
+    nav_items = NAV[:1] + priority_nav + NAV[1:] if fn in priority_pages else NAV
+    nav="".join(f'<a class="n" href="{h}"{" aria-current=\"page\"" if h==fn else ""}>{l}</a>' for h,l in nav_items)
     html=f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,7 +82,7 @@ def page(fn,title,desc,body,extra_head="",script=""):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {canonical}
-<link rel="stylesheet" href="site.css{"?v=audience-20261221-youth" if fn=="index.html" else ""}">
+<link rel="stylesheet" href="site.css{"?v=media-membership-20261221" if fn in priority_pages else ""}">
 {extra_head}
 </head>
 <body>
@@ -123,6 +127,12 @@ f'''<header class="hero audience-hero"><div class="wrap">
 <img class="audience-cascade" src="finger-lakes-cascade.webp" width="512" height="600" alt="Cascading water over layered rock in the Finger Lakes region">
 </div>
 </div>
+<nav class="engagement-nav" aria-label="Publications, membership and giving">
+<a class="engagement-link" href="media-center.html"><strong>Media &amp; Publications</strong><span>Books, journals &amp; ideas</span></a>
+<a class="engagement-link" href="{SUBSTACK_SITE}" data-metrics-event="newsletter_link_click" rel="noreferrer"><strong>Read our Substack</strong><span>Original articles &amp; insights</span></a>
+<a class="engagement-link" href="media-center.html#membership"><strong>Become a Member</strong><span>Community, professional &amp; institutional</span></a>
+<a class="engagement-link engagement-giving" href="giving-center.html"><strong>Support Our Mission</strong><span>Give to our educational nonprofit</span></a>
+</nav>
 <nav class="audience-directory" aria-label="Explore DIGIVATIONS by audience">
 <h2>Find your pathway</h2>
 <div class="audience-group">
@@ -145,9 +155,6 @@ f'''<header class="hero audience-hero"><div class="wrap">
 </div>
 <div class="audience-extra">
 <a href="#lifelong-development">Human flourishing</a>
-<a href="media-center.html">Media Center &amp; Substack</a>
-<a href="media-center.html#membership">Membership</a>
-<a href="giving-center.html">Donate</a>
 <a href="#architecture-services">All 360° services</a>
 </div>
 </nav>
