@@ -114,11 +114,26 @@ class MediaTests(unittest.TestCase):
         media = " ".join(Document(ROOT/NEW[0]).texts)
         for name in FUNDS:
             self.assertEqual(giving.count(name),1)
-        self.assertIn("not yet enabled", giving)
+        self.assertIn("Fund designations and sponsorship arrangements are under review", giving)
         self.assertIn("paid subscription plans are in development",media)
-        self.assertIn("No payment services are enabled",media)
+        self.assertIn("Charitable giving is available",media)
         self.assertIn("No unpublished manuscripts",media)
         self.assertIn("not automatically charitable gifts",media)
+
+    def test_hosted_paypal_and_disabled_givebutter(self):
+        paypal = "https://www.paypal.com/donate/?hosted_button_id=563FQUEUKH598"
+        for name in ("index.html", "giving-center.html"):
+            doc = Document(ROOT/name)
+            self.assertIn(paypal, doc.links)
+            self.assertFalse(any("givebutter.com" in link for link in doc.links))
+            self.assertEqual([a.get("data-metrics-event") for a in doc.anchors if a.get("href") == paypal], ["giving_link_click"])
+        giving = (ROOT/"giving-center.html").read_text()
+        self.assertIn("Collaborative · Empathetic · Resilient · Spirited · Wise", giving)
+        self.assertIn("does not automatically confer benefits", giving)
+        self.assertTrue((ROOT/"takoda-humanity-challenge.jpeg").is_file())
+        media = (ROOT/"media-center.html").read_text()
+        for phrase in ("$100/year", "$250/year", "$1,875/year", "$125 supporter option", "Not yet available"):
+            self.assertIn(phrase, media)
 
     def test_substack_external_link_is_scoped_and_measured(self):
         media = Document(ROOT/"media-center.html")

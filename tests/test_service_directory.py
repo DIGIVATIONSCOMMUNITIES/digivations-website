@@ -42,7 +42,7 @@ class DirectoryTests(unittest.TestCase):
     def test_home_has_audience_entries_and_prominent_poster(self):
         home=read("index.html")
         hero=home.split('<header class="hero audience-hero">',1)[1].split("</header>",1)[0]
-        self.assertEqual(Document(hero).links, ["#kids","#teens","#families-schools","schools.html","#college-university","#graduate-professional","#career-talent","#institutions-industry","#lifelong-development","media-center.html","giving-center.html","#architecture-services"])
+        self.assertEqual(Document(hero).links, ["#kids","#teens","#families-schools","schools.html","#college-university","#graduate-professional","#career-talent","#institutions-industry","#lifelong-development","media-center.html","media-center.html#membership","giving-center.html","#architecture-services"])
         for link in Document(hero).links:
             path, _, anchor = link.partition("#")
             if path:
