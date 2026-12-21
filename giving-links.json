@@ -1,0 +1,4 @@
+{
+  "paypal": {"enabled": true, "url": "https://www.paypal.com/donate/?hosted_button_id=563FQUEUKH598"},
+  "givebutter": {"enabled": false, "url": null}
+}
