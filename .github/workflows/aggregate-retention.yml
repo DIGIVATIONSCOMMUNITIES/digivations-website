@@ -1,0 +1,224 @@
+name: DIGIVATIONS aggregate retention
+on:
+  push:
+    branches: ['review/aggregate-metrics-activation-20dec']
+    paths: ['.github/workflows/aggregate-retention.yml']
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: digivations-aggregate-retention
+  cancel-in-progress: false
+jobs:
+  maintenance:
+    if: github.repository == 'DIGIVATIONSCOMMUNITIES/digivations-website' && (github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/review/aggregate-metrics-activation-20dec' && github.event_name == 'push'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify bounded purge in a disposable PostgreSQL cluster
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          pg_bin="$(pg_config --bindir)"
+          root="$(mktemp -d "${RUNNER_TEMP:?}/digi-maint.XXXXXX")"
+          chmod 700 "$root"; mkdir -m700 "$root/socket"
+          trap '"$pg_bin/pg_ctl" -D "$root/data" -m immediate -w stop >/dev/null 2>&1 || true; rm -rf -- "$root"' EXIT
+          "$pg_bin/initdb" -D "$root/data" --username=metrics_ci_owner --auth-local=trust --auth-host=reject >/dev/null
+          "$pg_bin/pg_ctl" -D "$root/data" -l "$root/postgres.log" -o "-c listen_addresses='' -p 6546 -k $root/socket" -w start >/dev/null
+          export PGHOST="$root/socket" PGPORT=6546 PGDATABASE=postgres
+          unset PGHOSTADDR PGUSER PGPASSWORD PGSERVICE PGOPTIONS
+          owner=("$pg_bin/psql" -Xq -v ON_ERROR_STOP=1 -U metrics_ci_owner)
+          "${owner[@]}" -c 'CREATE DATABASE neondb;'
+          export PGDATABASE=neondb
+          "${owner[@]}" -c 'CREATE ROLE digi_metrics_ingest LOGIN NOINHERIT NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS; CREATE ROLE digi_metrics_report LOGIN NOINHERIT NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS; CREATE ROLE outsider LOGIN NOINHERIT NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS;'
+          expiry="$(date -u -d '+30 days' '+%Y-%m-%d %H:%M:%S+00')"
+          "${owner[@]}" -c "ALTER ROLE digi_metrics_ingest VALID UNTIL '$expiry'; ALTER ROLE digi_metrics_report VALID UNTIL '$expiry';"
+          "${owner[@]}" <<'SCHEMA'
+          -- For a brand-new dedicated aggregate-only branch/database, after approval.
+          -- Run as the separate migration owner, never as a public or reporting role.
+          -- Create restricted LOGIN roles digi_metrics_ingest and digi_metrics_report
+          -- separately with independent generated passwords; do not embed them here.
+          BEGIN;
+          -- Refuse a database that has any known 360/Executive review or production schema.
+          DO $preflight$
+          BEGIN
+           IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname LIKE 'digi360\_%' ESCAPE '\' OR nspname LIKE 'edc\_%' ESCAPE '\' OR nspname='digi_metrics_v1')
+           THEN RAISE EXCEPTION 'Refuse application or existing metrics database'; END IF;
+           IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname NOT IN ('pg_catalog','information_schema','public') AND nspname NOT LIKE 'pg_%')
+           OR EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S'))
+           THEN RAISE EXCEPTION 'Refuse nonempty application database'; END IF;
+           IF (SELECT count(*) FROM pg_roles r WHERE rolname IN ('digi_metrics_ingest','digi_metrics_report')
+               AND rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole AND NOT rolcreatedb
+               AND NOT rolreplication AND NOT rolinherit AND rolvaliduntil > clock_timestamp() AND rolvaliduntil <= clock_timestamp() + interval '31 days' AND NOT EXISTS(SELECT 1 FROM pg_auth_members WHERE member=r.oid))<>2
+           THEN RAISE EXCEPTION 'Restricted login role preflight failed'; END IF;
+          END $preflight$;
+          CREATE SCHEMA digi_metrics_v1;
+          REVOKE ALL ON SCHEMA digi_metrics_v1 FROM PUBLIC;
+          CREATE TABLE digi_metrics_v1.marker (purpose text PRIMARY KEY CHECK (purpose='DIGIVATIONS AGGREGATE METRICS ONLY v1'));
+          INSERT INTO digi_metrics_v1.marker VALUES ('DIGIVATIONS AGGREGATE METRICS ONLY v1');
+          CREATE TABLE digi_metrics_v1.daily_budget (day date PRIMARY KEY, n integer NOT NULL CHECK (n BETWEEN 1 AND 100000));
+          CREATE TABLE digi_metrics_v1.aggregate(day date NOT NULL, page text NOT NULL, source text NOT NULL,
+           campaign text NOT NULL,event text NOT NULL,n integer NOT NULL CHECK(n BETWEEN 1 AND 100000),
+           PRIMARY KEY(day,page,source,campaign,event));
+          REVOKE ALL ON ALL TABLES IN SCHEMA digi_metrics_v1 FROM PUBLIC;
+          CREATE FUNCTION digi_metrics_v1.service_marker() RETURNS text
+           LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
+           SELECT purpose FROM digi_metrics_v1.marker
+          $$;
+          CREATE FUNCTION digi_metrics_v1.record_event(p_page text,p_source text,p_campaign text,p_event text)
+           RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+          DECLARE d date := (clock_timestamp() AT TIME ZONE 'UTC')::date;
+                  accepted integer;
+          BEGIN
+           -- Role expiry is checked on each write, including existing pooled sessions.
+           IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname=session_user AND rolname='digi_metrics_ingest' AND rolvaliduntil > clock_timestamp())
+           THEN RAISE EXCEPTION 'Ingest lease expired'; END IF;
+           IF p_page IS NULL OR p_source IS NULL OR p_campaign IS NULL OR p_event IS NULL OR
+              p_page NOT IN ('index.html','communities.html','college-guidance.html','graduate-planner.html','career-development.html','innovation-consulting.html','creative-production.html','media-center.html','giving-center.html','institute.html','academies-and-camps.html','xgens.html','schools.html','about.html','playing-field.html','discovery/') OR
+              p_source NOT IN ('direct','internal','search','social','email','qr','referral') OR
+              p_campaign NOT IN ('none','summer-2027','architecture-of-discovery') OR
+              p_event NOT IN ('page_view','service_link_click','camp_registration_link_click','inquiry_link_click','media_link_click','giving_link_click','newsletter_link_click','payment_link_click')
+           THEN RAISE EXCEPTION 'Invalid event categories'; END IF;
+           INSERT INTO digi_metrics_v1.daily_budget(day,n) VALUES(d,1)
+           ON CONFLICT(day) DO UPDATE SET n=digi_metrics_v1.daily_budget.n+1
+           WHERE digi_metrics_v1.daily_budget.n<100000 RETURNING n INTO accepted;
+           IF accepted IS NULL THEN RETURN false; END IF;
+           -- Bounded rolling retention when traffic is present. A scheduled owner
+           -- purge is also needed for periods without traffic.
+           IF accepted=1 THEN
+            DELETE FROM digi_metrics_v1.aggregate WHERE day<d-89;
+            DELETE FROM digi_metrics_v1.daily_budget WHERE day<d-89;
+           END IF;
+           INSERT INTO digi_metrics_v1.aggregate(day,page,source,campaign,event,n) VALUES(d,p_page,p_source,p_campaign,p_event,1)
+           ON CONFLICT(day,page,source,campaign,event) DO UPDATE SET n=digi_metrics_v1.aggregate.n+1;
+           RETURN true;
+          END
+          $$;
+          CREATE VIEW digi_metrics_v1.report AS SELECT day,page,source,campaign,event,n
+           FROM digi_metrics_v1.aggregate WHERE day >= ((clock_timestamp() AT TIME ZONE 'UTC')::date-89)
+           AND EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname=session_user AND rolname='digi_metrics_report' AND rolvaliduntil > clock_timestamp());
+          REVOKE ALL ON ALL FUNCTIONS IN SCHEMA digi_metrics_v1 FROM PUBLIC;
+          REVOKE ALL ON digi_metrics_v1.report FROM PUBLIC;
+          GRANT USAGE ON SCHEMA digi_metrics_v1 TO digi_metrics_ingest,digi_metrics_report;
+          GRANT EXECUTE ON FUNCTION digi_metrics_v1.service_marker() TO digi_metrics_ingest;
+          GRANT EXECUTE ON FUNCTION digi_metrics_v1.record_event(text,text,text,text) TO digi_metrics_ingest;
+          GRANT SELECT ON digi_metrics_v1.report TO digi_metrics_report;
+          COMMIT;
+          -- Operator maintenance (authorize a durable scheduled retention job before real capture):
+          -- DELETE FROM digi_metrics_v1.aggregate WHERE day < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date-89;
+          -- DELETE FROM digi_metrics_v1.daily_budget WHERE day < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date-89;
+
+          SCHEMA
+          "${owner[@]}" <<'MIGRATION'
+          -- Apply only on the verified isolated DIGIVATIONS aggregate-only database.
+          -- The role begins NOLOGIN. Set a fresh password and 30-day lease separately
+          -- in the owner SQL editor; never place that password in source or CI logs.
+          BEGIN;
+          DO $preflight$
+          BEGIN
+           IF current_database() <> 'neondb' OR
+              NOT EXISTS (SELECT 1 FROM digi_metrics_v1.marker WHERE purpose='DIGIVATIONS AGGREGATE METRICS ONLY v1') OR
+              EXISTS (SELECT 1 FROM pg_namespace WHERE nspname NOT IN ('pg_catalog','information_schema','public','digi_metrics_v1') AND nspname NOT LIKE 'pg_%') OR
+              EXISTS (SELECT 1 FROM pg_roles WHERE rolname='digi_metrics_maintenance')
+           THEN RAISE EXCEPTION 'Refusing unexpected database or existing maintenance identity'; END IF;
+          END $preflight$;
+          CREATE ROLE digi_metrics_maintenance NOLOGIN NOINHERIT NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS;
+          CREATE FUNCTION digi_metrics_v1.purge_expired_counts() RETURNS boolean
+           LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $purge$
+          DECLARE d date := (clock_timestamp() AT TIME ZONE 'UTC')::date;
+          BEGIN
+           IF NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_roles
+             WHERE rolname=session_user AND rolname='digi_metrics_maintenance' AND rolcanlogin
+              AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole AND NOT rolcreatedb
+              AND NOT rolreplication AND NOT rolinherit
+              AND rolvaliduntil > clock_timestamp()
+              AND rolvaliduntil <= clock_timestamp() + interval '31 days'
+           ) THEN RAISE EXCEPTION 'Maintenance identity or lease denied'; END IF;
+           IF NOT EXISTS (SELECT 1 FROM digi_metrics_v1.marker
+             WHERE purpose='DIGIVATIONS AGGREGATE METRICS ONLY v1')
+           THEN RAISE EXCEPTION 'Wrong database'; END IF;
+           DELETE FROM digi_metrics_v1.aggregate WHERE day < d-89;
+           DELETE FROM digi_metrics_v1.daily_budget WHERE day < d-89;
+           RETURN true;
+          END
+          $purge$;
+          REVOKE ALL ON FUNCTION digi_metrics_v1.purge_expired_counts() FROM PUBLIC;
+          GRANT USAGE ON SCHEMA digi_metrics_v1 TO digi_metrics_maintenance;
+          GRANT EXECUTE ON FUNCTION digi_metrics_v1.purge_expired_counts() TO digi_metrics_maintenance;
+          COMMIT;
+
+          MIGRATION
+          "${owner[@]}" -c "ALTER ROLE digi_metrics_maintenance LOGIN VALID UNTIL '$expiry';"
+          maint=("$pg_bin/psql" -Xq -v ON_ERROR_STOP=1 -U digi_metrics_maintenance)
+          deny() { if "$@" >/dev/null 2>&1; then printf '%s\n' 'Unexpected permission success' >&2; exit 1; fi; }
+          "${owner[@]}" <<'FIXTURE'
+          INSERT INTO digi_metrics_v1.aggregate
+           SELECT (clock_timestamp() AT TIME ZONE 'UTC')::date-i,'media-center.html','qr','architecture-of-discovery','page_view',1 FROM unnest(ARRAY[90,89,0]) i;
+          INSERT INTO digi_metrics_v1.daily_budget
+           SELECT (clock_timestamp() AT TIME ZONE 'UTC')::date-i,1 FROM unnest(ARRAY[90,89,0]) i;
+          FIXTURE
+          deny "${maint[@]}" -c 'SELECT * FROM digi_metrics_v1.aggregate;'
+          deny "${maint[@]}" -c 'SELECT * FROM digi_metrics_v1.daily_budget;'
+          deny "${maint[@]}" -c 'SELECT * FROM digi_metrics_v1.report;'
+          deny "${maint[@]}" -c 'DELETE FROM digi_metrics_v1.aggregate;'
+          deny "${maint[@]}" -c "SELECT digi_metrics_v1.record_event('index.html','direct','none','page_view');"
+          deny "$pg_bin/psql" -Xq -v ON_ERROR_STOP=1 -U outsider -c 'SELECT digi_metrics_v1.purge_expired_counts();'
+          "${maint[@]}" -Atc 'SELECT digi_metrics_v1.purge_expired_counts();' | grep -Fx t
+          "${owner[@]}" -Atc 'SELECT count(*) FROM digi_metrics_v1.aggregate;' | grep -Fx 2
+          "${owner[@]}" -Atc 'SELECT count(*) FROM digi_metrics_v1.daily_budget;' | grep -Fx 2
+          "${owner[@]}" -Atc "SELECT count(*) FROM digi_metrics_v1.aggregate WHERE day < (clock_timestamp() AT TIME ZONE 'UTC')::date-89;" | grep -Fx 0
+          "${owner[@]}" -Atc "SELECT count(*) FROM digi_metrics_v1.aggregate WHERE day = (clock_timestamp() AT TIME ZONE 'UTC')::date-89;" | grep -Fx 1
+          "${owner[@]}" -Atc "SELECT count(*) FROM digi_metrics_v1.marker WHERE purpose='DIGIVATIONS AGGREGATE METRICS ONLY v1';" | grep -Fx 1
+          "${owner[@]}" -c "ALTER ROLE digi_metrics_maintenance VALID UNTIL '2000-01-01';"
+          deny "${maint[@]}" -c 'SELECT digi_metrics_v1.purge_expired_counts();'
+          echo 'PASS: 90-day retention boundary, no direct record access, no ingest/report access, independent maintenance, lease expiry and unauthorized role denial'
+      - name: Run the hosted narrow maintenance function
+        env:
+          DIGI_METRICS_MAINT_DSN: ${{ secrets.DIGI_METRICS_MAINT_DSN }}
+        run: |
+          python3 - <<'PYTHON'
+          """Run only the no-argument aggregate retention function. No DB rows or secrets logged."""
+          import os,re,subprocess,sys
+          from urllib.parse import urlsplit,unquote
+
+          def main():
+              raw=os.environ.get("DIGI_METRICS_MAINT_DSN","")
+              if not raw:
+                  if os.environ.get("GITHUB_EVENT_NAME")=="push":
+                      print("Hosted maintenance credential not configured; local verification only.")
+                      return
+                  raise PermissionError("Scheduled maintenance credential missing")
+              u=urlsplit(raw)
+              if not (u.scheme=="postgresql" and u.username=="digi_metrics_maintenance"
+                      and u.hostname and re.fullmatch(r"ep-[a-z0-9-]+\.[a-z0-9.-]+\.neon\.tech",u.hostname)
+                      and "-pooler." not in u.hostname and u.port in (None,5432)
+                      and u.path=="/neondb" and not u.fragment and not u.query
+                      and u.password and re.fullmatch(r"[a-f0-9]{64,128}",unquote(u.password))):
+                  raise PermissionError("Unexpected isolated maintenance configuration")
+              env={k:v for k,v in os.environ.items() if not k.startswith("PG") and k!="DIGI_METRICS_MAINT_DSN"}
+              env.update(PGHOST=u.hostname,PGPORT="5432",PGDATABASE="neondb",
+                         PGUSER="digi_metrics_maintenance",PGPASSWORD=unquote(u.password),
+                         PGSSLMODE="verify-full",PGSSLROOTCERT="/etc/ssl/certs/ca-certificates.crt",
+                         PGCONNECT_TIMEOUT="12")
+              def query(sql):
+                  p=subprocess.run(["psql","-X","-Atq","-v","ON_ERROR_STOP=1","-c",sql],
+                                   env=env,text=True,capture_output=True,timeout=25,check=False)
+                  if p.returncode or p.stdout.strip()!="t":raise PermissionError("Maintenance check or purge failed")
+              query("""SELECT current_user=session_user AND current_user='digi_metrics_maintenance'
+                AND NOT has_table_privilege(current_user,'digi_metrics_v1.aggregate','SELECT,INSERT,UPDATE,DELETE')
+                AND NOT has_table_privilege(current_user,'digi_metrics_v1.daily_budget','SELECT,INSERT,UPDATE,DELETE')
+                AND NOT has_table_privilege(current_user,'digi_metrics_v1.marker','SELECT,INSERT,UPDATE,DELETE')
+                AND NOT has_table_privilege(current_user,'digi_metrics_v1.report','SELECT')
+                AND NOT has_function_privilege(current_user,'digi_metrics_v1.record_event(text,text,text,text)','EXECUTE')
+                AND has_function_privilege(current_user,'digi_metrics_v1.purge_expired_counts()','EXECUTE')
+                AND NOT EXISTS (SELECT 1 FROM pg_auth_members WHERE member=(SELECT oid FROM pg_roles WHERE rolname=current_user));""")
+              query("SELECT digi_metrics_v1.purge_expired_counts();")
+              print("PASS: restricted hosted maintenance lease and bounded retention function")
+          if __name__=="__main__":
+              try:main()
+              except Exception:
+                  print("Maintenance could not be confirmed. Review credential expiry and isolated database settings.",file=sys.stderr)
+                  sys.exit(1)
+          PYTHON

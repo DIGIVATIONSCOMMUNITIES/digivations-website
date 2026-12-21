@@ -24,11 +24,13 @@ FUNDS = ("Student Scholarship Fund", "Music & Creative Expression Fund",
 class Document(HTMLParser):
     def __init__(self, path):
         super().__init__()
-        self.links, self.ids, self.tags, self.texts = [], [], [], []
+        self.links, self.ids, self.tags, self.texts, self.scripts = [], [], [], [], []
         self.feed(path.read_text(encoding="utf-8"))
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.tags.append(tag)
+        if tag == "script":
+            self.scripts.append(attrs)
         if tag == "a":
             self.links.append(attrs.get("href", ""))
         if "id" in attrs:
@@ -84,8 +86,11 @@ class MediaTests(unittest.TestCase):
         for name in NEW:
             doc = Document(ROOT/name)
             self.assertEqual(len(doc.ids), len(set(doc.ids)))
-            for tag in ("form","input","iframe","script","object","embed"):
+            for tag in ("form","input","iframe","object","embed"):
                 self.assertNotIn(tag,doc.tags)
+            import hashlib
+            version=hashlib.sha256((ROOT/"website-metrics.js").read_bytes()).hexdigest()[:16]
+            self.assertEqual(doc.scripts,[{"src":f"/website-metrics.js?v={version}","data-endpoint":"https://digivations-aggregate-analytics.onrender.com/v1/event","defer":None}])
             for link in doc.links:
                 parts=urlsplit(link)
                 if parts.scheme:

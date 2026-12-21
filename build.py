@@ -5,6 +5,10 @@ import importlib.util
 _media_spec = importlib.util.spec_from_file_location("digi_media_giving", Path(__file__).resolve().with_name("media_giving.py"))
 _media_module = importlib.util.module_from_spec(_media_spec)
 _media_spec.loader.exec_module(_media_module)
+_metrics_spec = importlib.util.spec_from_file_location("digi_aggregate_metrics", Path(__file__).resolve().with_name("activate_metrics.py"))
+_metrics_module = importlib.util.module_from_spec(_metrics_spec)
+_metrics_spec.loader.exec_module(_metrics_module)
+_metrics_tag, _ = _metrics_module.script_tag()
 page_specs = _media_module.page_specs
 STEVEN_SITE = _media_module.STEVEN_SITE
 SOUNDQUEST_SITE = _media_module.SOUNDQUEST_SITE
@@ -88,7 +92,7 @@ def page(fn,title,desc,body,extra_head="",script=""):
 {script}
 </body>
 </html>'''
-    Path(fn).write_text(html, encoding="utf-8")
+    Path(fn).write_text(_metrics_module.transform_page(fn, html, _metrics_tag), encoding="utf-8")
 
 PILLARS='<div class="pillars"><span class="pill">STEM</span><span class="pill">ARTS</span><span class="pill">HUMANITIES</span><span class="pill">KINESTHETICS</span></div>'
 SUMMER_BLOCK='''<section><div class="wrap">
