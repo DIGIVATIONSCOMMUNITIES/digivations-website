@@ -14,6 +14,7 @@ NEW = ("media-center.html", "giving-center.html")
 PROTECTED = ("institute.html", "academies-and-camps.html", "xgens.html",
              "schools.html", "about.html", "playing-field.html", "CNAME")
 STEVEN = "https://stevenleeberman.org/"
+SUBSTACK = "https://drstevenleeberman.substack.com/"
 ANNE = "https://www.digivationsacademiesandcamps.org/innovativemusic.html"
 FUNDS = ("Student Scholarship Fund", "Music & Creative Expression Fund",
          "Arts & Cultural Discovery Fund", "Humanities & Human Understanding Fund",
@@ -25,6 +26,7 @@ class Document(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.links, self.ids, self.tags, self.texts, self.scripts = [], [], [], [], []
+        self.anchors = []
         self.feed(path.read_text(encoding="utf-8"))
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -33,6 +35,7 @@ class Document(HTMLParser):
             self.scripts.append(attrs)
         if tag == "a":
             self.links.append(attrs.get("href", ""))
+            self.anchors.append(attrs)
         if "id" in attrs:
             self.ids.append(attrs["id"])
         if tag == "link" and attrs.get("rel") == "stylesheet":
@@ -95,7 +98,9 @@ class MediaTests(unittest.TestCase):
                 parts=urlsplit(link)
                 if parts.scheme:
                     self.assertIn(parts.scheme, ("https","mailto"))
-                    self.assertNotIn("substack.com", parts.netloc)
+                    if parts.netloc.lower().endswith("substack.com"):
+                        self.assertEqual(name, "media-center.html")
+                        self.assertEqual(link, SUBSTACK)
                     continue
                 target=ROOT/unquote(parts.path) if parts.path else ROOT/name
                 self.assertTrue(target.exists(),link)
@@ -110,10 +115,19 @@ class MediaTests(unittest.TestCase):
         for name in FUNDS:
             self.assertEqual(giving.count(name),1)
         self.assertIn("not yet enabled", giving)
-        self.assertIn("No episodes or subscriptions are available",media)
+        self.assertIn("paid subscription plans are in development",media)
         self.assertIn("No payment services are enabled",media)
         self.assertIn("No unpublished manuscripts",media)
         self.assertIn("not automatically charitable gifts",media)
+
+    def test_substack_external_link_is_scoped_and_measured(self):
+        media = Document(ROOT/"media-center.html")
+        anchors = [a for a in media.anchors if a.get("href") == SUBSTACK]
+        self.assertEqual(len(anchors),1)
+        self.assertEqual(anchors[0].get("data-metrics-event"), "newsletter_link_click")
+        self.assertEqual(anchors[0].get("rel"), "noreferrer")
+        self.assertNotIn(SUBSTACK, Document(ROOT/"giving-center.html").links)
+        self.assertIn("Visit Dr. Steven Lee Berman on Substack", " ".join(media.texts))
 
     def test_organizational_email_contact(self):
         media = Document(ROOT/"media-center.html")
