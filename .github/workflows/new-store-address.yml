@@ -1,0 +1,39 @@
+name: New store address and Model UN dates
+on:
+  push:
+    branches: [public-release-joint-rights]
+    paths: [".github/workflows/new-store-address.yml"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the pages
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          old="digivations-digital-store-review-21dec.onrender.com"; new="knowledgedomains.digivationsacademies.org"
+          for f in Path("docs").rglob("*"):
+              if f.suffix in (".html",".js",".json",".xml",".txt",".css"):
+                  b=f.read_bytes()
+                  if old.encode() in b: f.write_bytes(b.replace(old.encode(),new.encode()))
+          def swap(name,a,b):
+              f=Path("docs")/name; t=f.read_text(encoding="utf-8")
+              assert t.count(a)==1,name
+              f.write_text(t.replace(a,b),encoding="utf-8")
+          swap("xgens.html","The group meets online on the first three Sundays of each month, 4:00 to 4:50 p.m. Eastern Time.","The next group begins Sunday, February 7, 2027. It meets online on the first three Sundays of each month, 4:00 to 4:50 p.m. Eastern Time. Enrollment opens January 25. Ask us now to reserve a place.")
+          swap("xgens.html",'<a href="schools.html#enquire">Ask a question</a>','<a href="schools.html#enquire">Ask about a place</a>')
+          swap("online-courses.html","First three Sundays of each month, 4:00 p.m. Eastern Time</p>","First three Sundays of each month, 4:00 p.m. Eastern Time, beginning February 7, 2027 · Enrollment opens January 25</p>")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u docs
+          git commit -m "Use the new store address and February dates"
+          git push
+      - name: Refresh the site
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
