@@ -1,0 +1,23 @@
+name: Correct the About page
+on:
+  push:
+    branches: [public-release-joint-rights]
+    paths: [".github/workflows/about-correction.yml"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sed -i -e 's/ teacher and student guides, distributed by Pitsco Education (2012)\./ teacher and student guides (2012)./' -e 's/ (Pitsco Education, 2012)\./ (2012)./' docs/about.html about.html
+          ! grep -i pitsco docs/about.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Correct the playbook entries on the About page"
+          git push
+      - run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
