@@ -1,0 +1,47 @@
+name: Add Model UN and Gravity links
+on:
+  push:
+    branches: [public-release-joint-rights]
+    paths: [".github/workflows/add-model-un-links.yml"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Change two pages
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          S="https://digivations-digital-store-review-21dec.onrender.com"
+          def swap(name,pairs):
+              f=Path("docs")/name; t=f.read_text(encoding="utf-8")
+              for a,b in pairs:
+                  assert t.count(a)==1,(name,a[:60]); t=t.replace(a,b)
+              f.write_text(t,encoding="utf-8")
+          swap("xgens.html",[
+          ("The next group is now forming. Please contact Drs. Steven and Anne Berman for dates and times. Parents, guardians or authorized organizations arrange enrollment and payment.","The group meets online on the first three Sundays of each month, 4:00 to 4:50 p.m. Eastern Time. A parent or guardian enrolls a student under 18. The monthly payment renews until you cancel."),
+          ('<a class="btn" href="schools.html#enquire">Ask about the next group</a>',f'<div><a class="btn" href="{S}/model-un">See details and enroll</a> <a href="schools.html#enquire">Ask a question</a></div>')])
+          G=f'''<div class="card dg"><b>Newton and THE DIGIVATOR: Gravity</b><p class="small" style="margin:0 0 8px">Lesson book · Grades 5 to 8 · 8 parts · Dr. Steven Lee Berman and Anne Deane Berman, PhD</p><p style="margin:0 0 12px">Two students are certain that heavy things fall faster. Then Isaac Newton steps out of a trunk. Travel with him to discover how the world learned to test an idea.</p><a class="more" href="{S}/learn/gravity">Try the first part free, or buy</a></div>
+          </div>
+          '''
+          H='<h2 style="margin-top:34px">'
+          L=f'''{H}Live, with a teacher</h2>
+          <div class="grid">
+          <div class="card dg"><b>Model UN counseling</b><p class="small" style="margin:0 0 8px">Middle school to university · Up to 5 students · First three Sundays of each month, 4:00 p.m. Eastern Time</p><p style="margin:0 0 12px">Small online groups for young diplomats in training: research, position papers, speaking, negotiation and building consensus. $600 a month for each student.</p><a class="more" href="{S}/model-un">See details and enroll</a></div>
+          </div>
+          '''
+          A=H+"Leadership, systems and real-world application</h2>"
+          swap("online-courses.html",[("</div>\n"+A,G+A),(H+"For adults</h2>",L+H+"For adults</h2>")])
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/xgens.html docs/online-courses.html
+          git commit -m "Link Model UN enrollment and Gravity"
+          git push
+      - name: Refresh the site
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
