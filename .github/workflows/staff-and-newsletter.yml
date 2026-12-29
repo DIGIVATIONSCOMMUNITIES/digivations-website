@@ -1,0 +1,51 @@
+name: Staff page and newsletter
+on:
+  push:
+    branches: [public-release-joint-rights]
+    paths: [".github/workflows/staff-and-newsletter.yml"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the staff page
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          f=Path("docs/staff.html");t=f.read_text(encoding="utf-8")
+          a='<main class="access-wrap">';b='<aside class="access-note">'
+          assert t.count(a)==1 and t.count(b)==1
+          def card(h,p,u,l):return f'<section class="access-card">\n<h2>{h}</h2>\n<p>{p}</p>\n<a class="access-btn" href="https://{u}" rel="noreferrer">{l}</a>\n</section>\n'
+          R="onrender.com"
+          old=[("Unified Founder Workspace, December 24",f"digivations-unified-founder.{R}/"),("Executive Development Center and Original Outreach Console, December 22",f"digivations-executive-development.{R}/"),("DIGIVATIONS 360 review, December 20",f"digivations-360-review-19dec.{R}/")]
+          m=a+'\n<h1>DIGIVATIONS 360</h1>\n<p class="access-intro">Founder and staff access. Choose where you would like to work. No private records are available on this page.</p>\n<div class="access-grid">\n'
+          m+=card("Intelligence center","Research, outreach planning, founder approvals, editorial work and executive operations. Sign in with your own account and authenticator.",f"digivations-private-founder-acceptance.{R}/","Open the intelligence center")
+          m+=card("Store office","Prices, courses, Model UN enrollment and school inquiries. Sign in with your private access key.","knowledgedomains.digivationsacademies.org/owner","Open the store office")
+          m+=card("Website inquiries","Review incoming interest and prepare individual email replies.",f"digivations-inquiries-22dec.{R}/founders","Open website inquiries")
+          m+='</div>\n<details style="margin:24px 0"><summary>Earlier workspaces</summary>\n<p>Kept for their records. Please do new work in the intelligence center.</p>\n<ul>\n'+''.join(f'<li><a href="https://{u}" rel="noreferrer">{n}</a></li>\n' for n,u in old)+'</ul></details>\n'
+          f.write_text(t[:t.index(a)]+m+t[t.index(b):],encoding="utf-8")
+          N='<a class="n" href="media-center.html#newsletter">Newsletter</a>'
+          for g in Path("docs").glob("*.html"):
+              t=g.read_text(encoding="utf-8")
+              for x in ('<a class="n" href="media-center.html">','<a class="n" href="media-center.html" aria-current="page">'):
+                  if t.count(x)==1 and N not in t:t=t.replace(x,N+x)
+              if g.name=="index.html":
+                  s='<section id="request-information">';assert t.count(s)==1
+                  t=t.replace(s,'<section id="newsletter"><div class="wrap"><h2>Read our newsletter</h2><p>Articles and insights on discovery, innovation, creativity and human flourishing from Dr. Steven Lee Berman, on Substack.</p><p><a class="btn" href="https://drstevenleeberman.substack.com/" data-metrics-event="newsletter_link_click" rel="noreferrer">Read and subscribe</a></p></div></section>\n'+s)
+              if g.name=="media-center.html":
+                  for a,b in (('<section aria-labelledby="publication-title"><h2 id="publication-title">Organizational publication</h2>','<section id="newsletter" aria-labelledby="publication-title"><h2 id="publication-title">Newsletter</h2>'),("Explore the founder’s Substack publication.","Read articles and insights by Dr. Steven Lee Berman on Substack, and subscribe there."),("Visit Dr. Steven Lee Berman on Substack","Read and subscribe on Substack")):
+                      assert t.count(a)==1,a;t=t.replace(a,b)
+              g.write_text(t,encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u docs
+          git commit -m "Show the newsletter and update the staff page"
+          git push
+      - name: Refresh the site
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
