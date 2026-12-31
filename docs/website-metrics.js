@@ -5,7 +5,7 @@
   "use strict";
   const to="https://knowledgedomains.digivationsacademies.org/count", key="digivations-do-not-count";
   if(!/^(www\.)?digivationsacademies\.org$/.test(location.hostname))return;
-  const pages=["index","communities","college-guidance","graduate-planner","career-development","innovation-consulting","creative-production","media-center","giving-center","institute","academies-and-camps","xgens","schools","homeschool","about","playing-field","online-courses","resource-store","discovery"];
+  const pages=["index","communities","college-guidance","graduate-planner","career-development","innovation-consulting","creative-production","media-center","giving-center","institute","academies-and-camps","summer-stem-arts-ithaca","xgens","schools","homeschool","about","playing-field","online-courses","resource-store","discovery"];
   const name=path=>path.replace(/^\//,"").replace(/\/?(index)?(\.html)?$/,"")||"index";
   const page=location.pathname==="/"?"index":name(location.pathname).replace(/\.html$/,"");
   if(!pages.includes(page))return;
