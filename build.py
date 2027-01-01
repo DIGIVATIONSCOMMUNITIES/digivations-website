@@ -88,7 +88,7 @@ def page(fn,title,desc,body,extra_head="",script=""):
 {footer_links}
 <p>{ADDR}</p>
 <p>DIGIVATIONS is a NASA award-winning 501(c)(3) education nonprofit. We correspond about youth programmes only with parents, guardians, educators and organisations, never directly with students.</p>
-<p>Copyright © 2026 DIGIVATIONS XGENS COMMUNITIES. DIGIVATIONS is a trademark of Steven Lee Berman. All rights reserved.{staff_link}</p>
+<p>Copyright © 2026–2027 DIGIVATIONS XGENS COMMUNITIES. DIGIVATIONS is a trademark of Steven Lee Berman. All rights reserved.{staff_link}</p>
 </div></footer>
 {script}
 </body>
