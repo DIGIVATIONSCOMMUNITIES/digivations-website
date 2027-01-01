@@ -163,7 +163,7 @@ f'''<header class="hero audience-hero"><div class="wrap">
 <div class="stats">
 <div class="stat"><div class="n">1998</div><div class="l">DIGIVATIONS founded</div></div>
 <div class="stat"><div class="n">3</div><div class="l">peer-reviewed NASA grants for our institutes and camps</div></div>
-<div class="stat"><div class="n">~5,000</div><div class="l">students taught</div></div>
+<div class="stat"><div class="n">5,900</div><div class="l">students taught</div></div>
 <div class="stat"><div class="n">~2,000</div><div class="l">educators trained</div></div>
 </div>
 <p style="margin-top:22px">Our DIGIVATIONS XGENS Model UN delegations have taken part in conferences at Cornell, Harvard and Yale, and at the United Nations in New York and Geneva.</p>
@@ -392,7 +392,7 @@ f'''<header class="hero"><div class="wrap"><p class="eyebrow">DIGIVATIONS COMMUN
 <p class="small">Please do not submit information about anyone under 18; parents and guardians may write on their child’s behalf.</p>
 <p style="margin-top:26px">Thank you for the opportunity to learn more about your interests.</p>
 <p>All the best,<br><b>Drs. Steve and Anne Berman</b><br>Founders, DIGIVATIONS</p>
-<p class="note">DIGIVATIONS’ mission since its inception, teaching more than 5,000 students and 2,000 educators: “Inspiring the Next Generation of Innovators, Mentors and Leaders.”</p>
+<p class="note">DIGIVATIONS’ mission since its inception, having taught 5,900 students and 2,000 educators: “Inspiring the Next Generation of Innovators, Mentors and Leaders.”</p>
 </div></section>''',script='<script src="forms.js" defer></script>')
 
 # COMMUNITY SERVICES
